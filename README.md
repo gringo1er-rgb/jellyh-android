@@ -1,6 +1,10 @@
-# JellyH Android 0.1.1
+# JellyH Android 0.1.2
 
 Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.3.9 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+
+## 0.1.2 — distribution à la fiche
+
+- La fiche d’un film, d’une série ou d’un épisode affiche désormais la distribution : photo de l’acteur (à défaut ses initiales), nom et rôle, en rangée défilable. Seuls les acteurs sont listés (réalisateurs et techniciens exclus).
 
 ## 0.1.1 — gestes tactiles
 
@@ -9,7 +13,7 @@ Première version téléphone/tablette, Android 8 ou ultérieur avec Android Sys
 
 ## Compilation et vérification
 
-L’APK signé `JellyH-Android-0.1.1.apk` (fichier LFS) est disponible à la racine du dépôt.
+L’APK signé le plus récent est déposé à la racine du dépôt (fichier LFS) et joint à chaque release GitHub.
 
 Avec JDK 17, Gradle 8.7 et Android SDK 34 : `python3 prepare_web.py /chemin/jellyh-tizen` à partir de la base Web de [JellyH TV 0.3.9](https://github.com/gringo1er-rgb/jellyh-tv/tree/v0.3.9) compilée (`www/`), puis `gradle assembleDebug lintDebug`. Pour une release, fournir `JELLYH_SIGNING_FILE` (keystore PKCS12, alias `jellyh`) et `JELLYH_SIGNING_PASSWORD`, puis `gradle assembleRelease`. Ne pas mettre le keystore ou ses secrets dans le projet. Utiliser la même clé pour permettre la mise à jour sans désinstallation.
 

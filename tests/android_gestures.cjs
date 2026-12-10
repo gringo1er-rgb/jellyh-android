@@ -71,6 +71,15 @@ const { execFileSync } = require('node:child_process');
             const y = box.y + box.height/2;
             const screenY = Math.round(y*density + Number(inset[1]));
             const screenX = x=>String(Math.round(x*density));
+            // Sonde : la première injection tactile suivant un démarrage à froid peut se perdre ; on attend que le WebView réponde.
+            for (let probe=0; probe<5; probe++) {
+                await page.evaluate(()=>{window.__jellyhProbe=[];window.addEventListener('pointerdown',e=>window.__jellyhProbe.push(1),{once:true});});
+                adb(['input','tap','360','600']); // zone hero neutre, jamais un lien
+                await page.waitForTimeout(500);
+                if (await page.evaluate(()=>window.__jellyhProbe.length)) break;
+                if (probe===4) assert.fail('l’injection tactile n’atteint pas le WebView');
+            }
+            await menu.evaluate(el=>{el.scrollLeft=0;});
             await page.evaluate(()=>{
                 window.__jellyhTouchTest=[];
                 for (const k of ['pointerdown','pointercancel','pointerup','scroll']) window.addEventListener(k,e=>{

@@ -29,6 +29,10 @@ body .jhtv .jhtv-menu { touch-action:pan-y; overscroll-behavior:contain; }
     body .jhtv .jhtv-card { margin-right:8px; }
     body .jhtv .jhtv-card:not(.jhtv-poster) .jhtv-thumb { height:clamp(70px,23vw,128px); }
     body .jhtv .jhtv-grid { grid-template-columns:repeat(auto-fill,minmax(94px,1fr)); gap:8px; }
+    body .jhtv .jhtv-actor { width:86px; }
+    body .jhtv .jhtv-face { width:74px; height:74px; }
+    body .jhtv .jhtv-actor-name { font-size:12px; }
+    body .jhtv .jhtv-actor-role { font-size:11px; }
     body .jhtv .jhtv-grid-episodes { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
     body .jhtv .jhtv-kbrow { gap:3px; }
     body .jhtv .jhtv-key { min-width:0; flex:1 1 0; min-height:36px; padding:2px; }

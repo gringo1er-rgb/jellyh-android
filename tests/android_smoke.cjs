@@ -8,7 +8,11 @@ const fs = require('node:fs');
     const lan = Object.values(os.networkInterfaces()).flat().find(x => x && x.family === 'IPv4' && !x.internal).address;
     const uid = 'c0d3d5ac52914241b3eeacf46e38e262';
     const sid = '95e2633f1fa7491883ef3811271bf357';
-    const item = { Id:'3295a2c3dd65402384d78f7c28bcbd01', Type:'Movie', MediaType:'Video', ServerId:sid, Name:'Film de validation', Overview:'Résumé de validation.', ImageTags:{Primary:'poster'}, BackdropImageTags:['hero'], UserData:{PlaybackPositionTicks:0},RunTimeTicks:80000000 };
+    const item = { Id:'3295a2c3dd65402384d78f7c28bcbd01', Type:'Movie', MediaType:'Video', ServerId:sid, Name:'Film de validation', Overview:'Résumé de validation.', ImageTags:{Primary:'poster'}, BackdropImageTags:['hero'], UserData:{PlaybackPositionTicks:0},RunTimeTicks:80000000, People:[
+        { Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' },
+        { Name:'Ben SansPhoto', Id:'person-2', Role:'Le vilain', Type:'Actor' },
+        { Name:'Claude Cameraman', Id:'person-3', Type:'Director' }
+    ] };
     const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
     const film = process.env.JELLYH_TEST_MP4 ? fs.readFileSync(process.env.JELLYH_TEST_MP4) : null;
     const source = { Id:item.Id, Container:'mp4', Protocol:'File', Path:'/media/fixture.mp4', RequiredHttpHeaders:[], SupportsDirectPlay:true, SupportsDirectStream:true, SupportsTranscoding:false, RunTimeTicks:80000000, Bitrate:200000, DefaultAudioStreamIndex:1, MediaStreams:[{Index:0,Type:'Video',Codec:'h264',Width:320,Height:180,IsDefault:true},{Index:1,Type:'Audio',Codec:'aac',Channels:2,IsDefault:true}], MediaAttachments:[] };
@@ -79,6 +83,13 @@ const fs = require('node:fs');
         await page.locator('.jhtv-home-solid .jhtv-shelf').waitFor();
         await home.getByRole('button',{name:`Ouvrir : ${item.Name}`}).first().click();
         await page.locator('.jhtv-details .jhtv-title').filter({hasText:item.Name}).waitFor();
+        const cast = page.locator('.jhtv-details .jhtv-cast');
+        await cast.locator('.jhtv-actor').first().waitFor();
+        assert.equal(await cast.locator('.jhtv-actor').count(), 2, 'seuls les acteurs doivent apparaître');
+        assert.ok(await cast.locator('.jhtv-actor').first().evaluate(n => /Ada Actrice/.test(n.textContent) && /L’héroïne/.test(n.textContent) && n.querySelector('img.jhtv-face img, .jhtv-face img')));
+        assert.ok(await cast.getByText('Ben SansPhoto').evaluate(n => !!n.closest('.jhtv-actor').querySelector('.jhtv-face-initials')), 'pas d’initiales pour l’acteur sans photo');
+        assert.ok(await cast.locator('.jhtv-actor img').first().evaluate(img => img.complete && img.naturalWidth > 0), 'photo acteur non chargée');
+        assert.ok(!(await page.locator('.jhtv-details').innerText()).includes('Claude Cameraman'), 'le réalisateur ne doit pas être listé comme acteur');
         console.log('Android : connexion réelle à un serveur HTTP de test, accueil tactile, réglage persistant et fiche : OK');
         if (film) {
             await page.locator('.jhtv-details .jhtv-btn-play').click();
