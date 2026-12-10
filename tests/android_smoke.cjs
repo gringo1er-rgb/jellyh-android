@@ -16,6 +16,7 @@ const fs = require('node:fs');
     const series = { Id:'series-1', Type:'Series', MediaType:'Video', ServerId:sid, Name:'Ma série', Overview:'Résumé série.', ImageTags:{Primary:'ps'}, BackdropImageTags:['hb'], RunTimeTicks:1200000000, UserData:{IsPlayed:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
     const season = { Id:'season-1', Type:'Season', MediaType:'Video', ServerId:sid, Name:'Saison 1', SeriesName:'Ma série', ParentId:series.Id, IndexNumber:1, ImageTags:{Primary:'sea'}, UserData:{IsPlayed:false,PlaybackPositionTicks:0} };
     const episode = { Id:'ep-1', Type:'Episode', MediaType:'Video', ServerId:sid, Name:'Épisode pilote', SeriesName:'Ma série', SeasonName:'Saison 1', SeriesId:series.Id, ParentId:season.Id, ParentIndexNumber:1, IndexNumber:1, Overview:'Résumé de l’épisode.', ImageTags:{Primary:'ep'}, RunTimeTicks:1800000000, UserData:{IsPlayed:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
+
     const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
     const film = process.env.JELLYH_TEST_MP4 ? fs.readFileSync(process.env.JELLYH_TEST_MP4) : null;
     const source = { Id:item.Id, Container:'mp4', Protocol:'File', Path:'/media/fixture.mp4', RequiredHttpHeaders:[], SupportsDirectPlay:true, SupportsDirectStream:true, SupportsTranscoding:false, RunTimeTicks:80000000, Bitrate:200000, DefaultAudioStreamIndex:1, MediaStreams:[{Index:0,Type:'Video',Codec:'h264',Width:320,Height:180,IsDefault:true},{Index:1,Type:'Audio',Codec:'aac',Channels:2,IsDefault:true}], MediaAttachments:[] };
@@ -25,7 +26,7 @@ const fs = require('node:fs');
         const q = (req.url.split('?')[1]||'').toLowerCase();
         requests.push([req.method,p]);
         res.setHeader('Access-Control-Allow-Origin','*');
-        res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+        res.setHeader('Access-Control-Allow-Methods','GET,POST,DELETE,OPTIONS');
         res.setHeader('Access-Control-Allow-Headers',req.headers['access-control-request-headers']||'*');
         res.setHeader('Access-Control-Allow-Private-Network','true');
         if (req.method==='OPTIONS') {res.writeHead(204);return res.end();}
@@ -51,6 +52,7 @@ const fs = require('node:fs');
         else if (p.endsWith('/items/series-1')) data=series;
         else if (p.endsWith('/items/season-1')) data=season;
         else if (p.endsWith('/items/ep-1')) data=episode;
+        else if (p.endsWith('/playeditems/ep-1')) { episode.UserData.IsPlayed = req.method==='POST'; data=episode; }
         else if (p.endsWith('/items') && q.includes('parentid=series-1')) data={Items:[season],TotalRecordCount:1};
         else if (p.endsWith('/items') && q.includes('parentid=season-1')) data={Items:[episode],TotalRecordCount:1};
         else if (p.endsWith('/playbackinfo')) data={MediaSources:[source],PlaySessionId:'fixture-playback'};
@@ -125,6 +127,23 @@ const fs = require('node:fs');
         assert.equal(await det.locator('.jhtv-playstate:visible').innerText(), 'Non vu');
         assert.equal(await det.locator('.jhtv-btn-play:visible').innerText(), 'Lire');
         assert.ok(await det.locator('.jhtv-cast .jhtv-actor:visible').filter({hasText:'Ada Actrice'}).count());
+        // Bascule lu/non lu à la télécommande : flèche droite depuis Lecture, puis Entrée sur le badge.
+        await det.locator('.jhtv-playstate:visible').evaluate(b=>{b.__clicks=0;b.addEventListener('click',()=>b.__clicks++);});
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('Enter');
+        await det.locator('.jhtv-playstate:visible').filter({hasText:'Vu'}).waitFor();
+        assert.ok(requests.some(r=>r[0]==='POST'&&r[1].endsWith('/playeditems/ep-1')), 'marquer vu n’a pas appelé le serveur');
+        assert.equal(await det.locator('.jhtv-playstate:visible').evaluate(b=>b.__clicks), 1, 'deux clics pour une touche Entrée');
+        await page.waitForTimeout(1200); // garde anti-répétition de keyboardNavigation (Jellyfin)
+        await page.keyboard.press('Enter');
+        await det.locator('.jhtv-playstate:visible').filter({hasText:'Non vu'}).waitFor();
+        assert.ok(requests.some(r=>r[0]==='DELETE'&&r[1].endsWith('/playeditems/ep-1')), 'marquer non vu n’a pas appelé le serveur');
+        assert.equal(await det.locator('.jhtv-playstate:visible').evaluate(b=>b.__clicks), 2, 'deux clics pour une touche Entrée');
+        // Le badge doit refléter la valeur du serveur au rechargement.
+        episode.UserData.IsPlayed = true;
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.locator('.jhtv-details:visible .jhtv-playstate').filter({hasText:'Vu'}).waitFor();
+        episode.UserData.IsPlayed = false;
         console.log('TV/Android : saison → liste d’épisodes, épisode → fiche (résumé, état lu, bouton lecture, crédits) : OK');
     } catch(e) {
         if (page && !page.isClosed()) { try { console.error(page.url(), (await page.locator('body').innerText({timeout:1500})).slice(0,1000)); } catch {} }

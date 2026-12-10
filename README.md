@@ -1,6 +1,11 @@
-# JellyH Android 0.1.3
+# JellyH Android 0.1.4
 
 Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.3.9 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+
+## 0.1.4 — lu/non lu interactif
+
+- Le badge lu / non lu de la fiche est un bouton : il affiche la valeur réelle du serveur et permet de marquer un film, une saison, une série ou un épisode comme vu ou non vu.
+- La distribution reprend la photo de la personne même quand l’acteur n’a pas d’élément dédié (repli sur son identifiant), initiales en dernier recours.
 
 ## 0.1.3 — navigation série (identique à la TV)
 

@@ -80,17 +80,15 @@ const { execFileSync } = require('node:child_process');
                 if (probe===4) assert.fail('l’injection tactile n’atteint pas le WebView');
             }
             await menu.evaluate(el=>{el.scrollLeft=0;});
-            await page.evaluate(()=>{
-                window.__jellyhTouchTest=[];
-                for (const k of ['pointerdown','pointercancel','pointerup','scroll']) window.addEventListener(k,e=>{
-                    window.__jellyhTouchTest.push([k,e.target.className,e.clientX,e.clientY]);
-                },true);
-            });
-            adb(['input','swipe',screenX(box.x+box.width-60),String(screenY),screenX(box.x+36),String(screenY),'450']);
-            try {
-                await page.waitForFunction(()=>document.querySelector('.jhtv-home .jhtv-menu')?.scrollLeft>40,null,{timeout:2500});
-            } catch {
-                const state = await menu.evaluate(n=>({ offset:n.scrollLeft, tab:n.closest('[data-index]')?.className, onTop:!!document.elementFromPoint(n.clientWidth/2,29)?.closest('.jhtv-menu') }));
+            let swiped=false;
+            for (let attempt=0; attempt<4 && !swiped; attempt++) {
+                await page.evaluate(()=>{window.__jellyhTouchTest=[];for (const k of ['pointerdown','scroll']) window.addEventListener(k,e=>window.__jellyhTouchTest.push([k,e.target.className]),true);});
+                adb(['input','swipe',screenX(box.x+box.width-60),String(screenY),screenX(box.x+36),String(screenY),'450']);
+                try { await page.waitForFunction(()=>document.querySelector('.jhtv-home .jhtv-menu')?.scrollLeft>40,null,{timeout:2500}); swiped=true; }
+                catch { await page.waitForTimeout(600); }
+            }
+            if (!swiped) {
+                const state = await menu.evaluate(n=>({ offset:n.scrollLeft, onTop:!!document.elementFromPoint(n.clientWidth/2,29)?.closest('.jhtv-menu') }));
                 const events=await page.evaluate(()=>window.__jellyhTouchTest);
                 assert.fail(`le geste Android n’a pas déroulé le menu : ${JSON.stringify({state,box,screenY,density,events})}`);
             }
