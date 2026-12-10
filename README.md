@@ -9,6 +9,8 @@ Première version téléphone/tablette, Android 8 ou ultérieur avec Android Sys
 
 ## Compilation et vérification
 
+L’APK signé `JellyH-Android-0.1.1.apk` (fichier LFS) est disponible à la racine du dépôt.
+
 Avec JDK 17, Gradle 8.7 et Android SDK 34 : `python3 prepare_web.py /chemin/jellyh-tizen` à partir de la base Web de [JellyH TV 0.3.9](https://github.com/gringo1er-rgb/jellyh-tv/tree/v0.3.9) compilée (`www/`), puis `gradle assembleDebug lintDebug`. Pour une release, fournir `JELLYH_SIGNING_FILE` (keystore PKCS12, alias `jellyh`) et `JELLYH_SIGNING_PASSWORD`, puis `gradle assembleRelease`. Ne pas mettre le keystore ou ses secrets dans le projet. Utiliser la même clé pour permettre la mise à jour sans désinstallation.
 
 `tests/verify_apk.py` vérifie la signature, le lanceur et les ressources. Pour le test Android, installer le build debug sur l’émulateur API 34, lancer `app.jellyh.android/.JellyHActivity`, transférer le socket `webview_devtools_remote_<pid>` vers le port 18805 par ADB et lancer `PLAYWRIGHT_MODULE=/chemin/playwright-core node tests/android_smoke.cjs`. Avec `JELLYH_TEST_MP4=/chemin/fixture.mp4`, le test vérifie aussi la lecture d’un film H.264/AAC servi par le serveur de test. L’émulateur ne valide pas les codecs et réglages d’un téléphone physique. Les licences originales Jellyfin sont embarquées.
