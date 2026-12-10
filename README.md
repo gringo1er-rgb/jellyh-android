@@ -1,6 +1,11 @@
-# JellyH Android 0.1.2
+# JellyH Android 0.1.3
 
 Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.3.9 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+
+## 0.1.3 — navigation série (identique à la TV)
+
+- Depuis la fiche d’une série, valider une saison ouvre désormais la **liste des épisodes** de cette saison.
+- Depuis une liste d’épisodes, valider un épisode ouvre sa **fiche** : résumé, état lu / non lu, bouton de lecture et distribution de l’épisode. La lecture ne démarre plus directement.
 
 ## 0.1.2 — distribution à la fiche
 
