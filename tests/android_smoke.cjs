@@ -1,0 +1,97 @@
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const http = require('node:http');
+const os = require('node:os');
+const fs = require('node:fs');
+
+(async () => {
+    const lan = Object.values(os.networkInterfaces()).flat().find(x => x && x.family === 'IPv4' && !x.internal).address;
+    const uid = 'c0d3d5ac52914241b3eeacf46e38e262';
+    const sid = '95e2633f1fa7491883ef3811271bf357';
+    const item = { Id:'3295a2c3dd65402384d78f7c28bcbd01', Type:'Movie', MediaType:'Video', ServerId:sid, Name:'Film de validation', Overview:'Résumé de validation.', ImageTags:{Primary:'poster'}, BackdropImageTags:['hero'], UserData:{PlaybackPositionTicks:0},RunTimeTicks:80000000 };
+    const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
+    const film = process.env.JELLYH_TEST_MP4 ? fs.readFileSync(process.env.JELLYH_TEST_MP4) : null;
+    const source = { Id:item.Id, Container:'mp4', Protocol:'File', Path:'/media/fixture.mp4', RequiredHttpHeaders:[], SupportsDirectPlay:true, SupportsDirectStream:true, SupportsTranscoding:false, RunTimeTicks:80000000, Bitrate:200000, DefaultAudioStreamIndex:1, MediaStreams:[{Index:0,Type:'Video',Codec:'h264',Width:320,Height:180,IsDefault:true},{Index:1,Type:'Audio',Codec:'aac',Channels:2,IsDefault:true}], MediaAttachments:[] };
+    const requests = [];
+    const api = http.createServer((req,res) => {
+        const p = req.url.split('?',1)[0].toLowerCase();
+        requests.push([req.method,p]);
+        res.setHeader('Access-Control-Allow-Origin','*');
+        res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers',req.headers['access-control-request-headers']||'*');
+        res.setHeader('Access-Control-Allow-Private-Network','true');
+        if (req.method==='OPTIONS') {res.writeHead(204);return res.end();}
+        if (film && /\/videos\/.+\/stream/.test(p)) {
+            const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
+            const start = range ? Number(range[1]) : 0;
+            const end = range && range[2] ? Math.min(Number(range[2]),film.length-1) : film.length-1;
+            const headers = {'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':end-start+1};
+            if (range) headers['Content-Range'] = `bytes ${start}-${end}/${film.length}`;
+            res.writeHead(range ? 206 : 200,headers);return res.end(film.subarray(start,end+1));
+        }
+        if (p.includes('/images/')) {
+            res.writeHead(200,{'Content-Type':'image/png'});
+            return res.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2QAAAAASUVORK5CYII=','base64'));
+        }
+        let data = {};
+        if (p.endsWith('/system/info') || p.endsWith('/system/info/public')) data={ Id:sid,ServerName:'JellyH Test',ProductName:'Jellyfin Server',Version:'12.4.0',StartupWizardCompleted:true };
+        else if (p.endsWith('/users/public')) data=[];
+        else if (p.endsWith('/users/authenticatebyname')) data={User:user,AccessToken:'FIXTURE_ONLY',ServerId:sid,SessionInfo:{Id:'fixture'}};
+        else if (p.endsWith('/users/me') || p.endsWith(`/users/${uid}`)) data=user;
+        else if (p.endsWith('/items/latest')) data=[item];
+        else if (p.endsWith(`/items/${item.Id}`)) data=item;
+        else if (p.endsWith('/playbackinfo')) data={MediaSources:[source],PlaySessionId:'fixture-playback'};
+        else if (p.endsWith('/thememedia')) data={ThemeSongsResult:{OwnerId:item.Id,Items:[]},ThemeVideosResult:{OwnerId:item.Id,Items:[]},SoundtrackSongsResult:{OwnerId:item.Id,Items:[]}};
+        else if (p.endsWith('/system/endpoint')) data={IsLocal:true,IsInNetwork:true};
+        else if (p.endsWith('/playback/bitratetest')) { res.writeHead(200,{'Content-Type':'application/octet-stream'}); return res.end(Buffer.alloc(1024*1024)); }
+        else if (/\/(views|userviews|nextup|resume|items|similar|collections|intros)$/.test(p)) data={Items:[],TotalRecordCount:0};
+        else if (p.includes('displaypreferences')) data={Id:'usersettings',CustomPrefs:{}};
+        res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(data));
+    });
+    await new Promise((ok,fail)=>{api.once('error',fail);api.listen(0,lan,ok);});
+    const base=`http://${lan}:${api.address().port}`;
+    let browser, page;
+    try {
+        browser=await chromium.connectOverCDP(process.env.JELLYH_CDP||'http://127.0.0.1:18805',{noDefaults:true});
+        page=browser.contexts()[0].pages()[0];
+        page.setDefaultTimeout(18000);
+        page.on('console',m=>{ if(m.type()==='error') console.log('console',m.text().replaceAll('FIXTURE_ONLY','[fixture]')); });
+        await page.goto('http://appassets.androidplatform.net/www/index.html', {waitUntil:'domcontentloaded'});
+        await page.locator('a[href="#/addserver"]').click();
+        await page.locator('#txtServerHost').fill(base);
+        await page.locator('form button[type=submit]').first().click();
+        await page.locator('#txtManualName').fill('Test JellyH');
+        await page.locator('#txtManualPassword').fill('fixture');
+        await page.locator('form:has(input[type=password]) button[type=submit]').first().click();
+        const home = page.locator('.jhtv-home');
+        await home.locator('.jhtv-title').filter({hasText:item.Name}).waitFor();
+        assert.ok(requests.some(r=>r[0]==='POST'&&r[1].endsWith('/authenticatebyname')));
+        assert.equal(await home.locator('.jhtv-menu').evaluate(n=>getComputedStyle(n).flexDirection),'row');
+        assert.ok(await home.locator('.jhtv-card').first().evaluate(n=>n.getBoundingClientRect().width>=80));
+        await home.locator('.jhtv-card img.jhtv-image-ready').first().waitFor();
+        assert.ok(requests.some(r=>r[1].includes('/images/primary')));
+        await home.getByRole('button',{name:'Personnaliser l’accueil'}).click();
+        await page.getByRole('button',{name:'Fond d’écran dynamique'}).click();
+        await page.getByRole('button',{name:'Enregistrer'}).click();
+        await page.locator('.jhtv-home-solid .jhtv-shelf').waitFor();
+        assert.equal(await home.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(36, 36, 36)');
+        await page.reload();
+        await page.locator('.jhtv-home-solid .jhtv-shelf').waitFor();
+        await home.getByRole('button',{name:`Ouvrir : ${item.Name}`}).first().click();
+        await page.locator('.jhtv-details .jhtv-title').filter({hasText:item.Name}).waitFor();
+        console.log('Android : connexion réelle à un serveur HTTP de test, accueil tactile, réglage persistant et fiche : OK');
+        if (film) {
+            await page.locator('.jhtv-details .jhtv-btn-play').click();
+            await page.waitForFunction(()=>[...document.querySelectorAll('video')].some(v=>v.currentTime>0.5 && v.videoWidth>0),{},{timeout:20000});
+            console.log('Android : lecture H.264 vérifiée sur l’émulateur.');
+        }
+    } catch(e) {
+        if (page && !page.isClosed()) { try { console.error(page.url(), (await page.locator('body').innerText({timeout:1500})).slice(0,1000)); } catch {} }
+        console.error(requests.slice(-30));
+        throw e;
+    } finally {
+        if (browser) await browser.close();
+        api.closeAllConnections();
+        await new Promise(r=>api.close(r));
+    }
+})().catch(err=>{console.error(err);process.exitCode=1;});

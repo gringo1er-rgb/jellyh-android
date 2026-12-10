@@ -1,0 +1,36 @@
+/* Touch layout for the packaged Android client, never injected server-side. */
+body .jhtv { height:100dvh; }
+body .jhtv .jhtv-link, body .jhtv .jhtv-btn,
+body .jhtv .jhtv-sortopt { min-height:44px; touch-action:manipulation; }
+body .jhtv .jhtv-home-options { width:min(37em,94vw); max-height:88dvh; padding:14px; }
+body .jhtv .jhtv-home-toggle { gap:8px; padding:8px; }
+body .jhtv .jhtv-home-options .jhtv-actions { flex-wrap:wrap; }
+body .jhtv .jhtv-menu { touch-action:pan-y; overscroll-behavior:contain; }
+@media (max-width: 700px), (max-height: 480px) {
+    body .jhtv .jhtv-menu {
+        z-index:2; inset:0 0 auto; width:100%; height:58px;
+        flex-direction:row; align-items:center; gap:4px; padding:5px 8px;
+        touch-action:pan-x; overflow-x:auto; overflow-y:hidden;
+        border:0; border-bottom:1px solid #ffffff24; scrollbar-width:none;
+    }
+    body .jhtv .jhtv-menu::-webkit-scrollbar { display:none; }
+    body .jhtv .jhtv-brand { width:32px; height:32px; margin:0 4px 0 0; }
+    body .jhtv .jhtv-menu-label { display:none; }
+    body .jhtv .jhtv-link { padding:8px; }
+    body .jhtv .jhtv-content { inset:58px 0 0; }
+    body .jhtv .jhtv-backdrop { width:100%; height:56%; }
+    body .jhtv .jhtv-hero { padding:14px 14px 4px; }
+    body .jhtv-home .jhtv-hero { flex-basis:clamp(128px,30dvh,225px); }
+    body .jhtv .jhtv-title, body .jhtv .jhtv-meta, body .jhtv .jhtv-synopsis { max-width:100%; }
+    body .jhtv .jhtv-title { font-size:clamp(1.25rem,5vw,2rem); }
+    body .jhtv .jhtv-shelf { padding:0 0 10px 12px; }
+    body .jhtv .jhtv-track .jhtv-poster { flex-basis:clamp(86px,26vw,148px); }
+    body .jhtv .jhtv-track .jhtv-card:not(.jhtv-poster) { flex-basis:clamp(118px,37vw,200px); }
+    body .jhtv .jhtv-card { margin-right:8px; }
+    body .jhtv .jhtv-card:not(.jhtv-poster) .jhtv-thumb { height:clamp(70px,23vw,128px); }
+    body .jhtv .jhtv-grid { grid-template-columns:repeat(auto-fill,minmax(94px,1fr)); gap:8px; }
+    body .jhtv .jhtv-grid-episodes { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
+    body .jhtv .jhtv-kbrow { gap:3px; }
+    body .jhtv .jhtv-key { min-width:0; flex:1 1 0; min-height:36px; padding:2px; }
+    body .jhtv .jhtv-sortpanel { top:64px; z-index:4; }
+}

@@ -1,0 +1,6 @@
+.gradle/
+**/build/
+local.properties
+/app/src/main/assets/client/
+/app/src/main/res/drawable-nodpi/jellyh_brand.png
+/out/
