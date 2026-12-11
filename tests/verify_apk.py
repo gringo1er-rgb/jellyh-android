@@ -8,7 +8,7 @@ apk = Path(sys.argv[1])
 assert apk.is_file(), f'APK Android manquant : {apk}'
 bin_dir = Path('/opt/android-sdk/build-tools/34.0.0')
 meta = subprocess.check_output([bin_dir/'aapt', 'dump', 'badging', apk], text=True)
-assert "name='app.jellyh.android'" in meta and "versionName='0.1.5'" in meta
+assert "name='app.jellyh.android'" in meta and "versionName='0.1.6'" in meta
 assert "launchable-activity: name='app.jellyh.android.JellyHActivity'" in meta
 subprocess.run([bin_dir/'apksigner','verify','--verbose',apk],check=True)
 with zipfile.ZipFile(apk) as z:

@@ -15,7 +15,7 @@ const fs = require('node:fs');
     ] };
     const series = { Id:'series-1', Type:'Series', MediaType:'Video', ServerId:sid, Name:'Ma série', Overview:'Résumé série.', ImageTags:{Primary:'ps'}, BackdropImageTags:['hb'], RunTimeTicks:1200000000, UserData:{IsPlayed:false,PlaybackPositionTicks:0,UnplayedItemCount:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
     const season = { Id:'season-1', Type:'Season', MediaType:'Video', ServerId:sid, Name:'Saison 1', SeriesName:'Ma série', ParentId:series.Id, IndexNumber:1, ImageTags:{Primary:'sea'}, UserData:{IsPlayed:false,PlaybackPositionTicks:0,UnplayedItemCount:1} };
-    const episode = { Id:'ep-1', Type:'Episode', MediaType:'Video', ServerId:sid, Name:'Épisode pilote', SeriesName:'Ma série', SeasonName:'Saison 1', SeriesId:series.Id, ParentId:season.Id, ParentIndexNumber:1, IndexNumber:1, Overview:'Résumé de l’épisode.', ImageTags:{Primary:'ep'}, RunTimeTicks:1800000000, UserData:{IsPlayed:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
+    const episode = { Id:'ep-1', Type:'Episode', MediaType:'Video', ServerId:sid, Name:'Épisode pilote', SeriesName:'Ma série', SeasonName:'Saison 1', SeriesId:series.Id, ParentId:season.Id, ParentIndexNumber:1, IndexNumber:1, Overview:'Résumé de l’épisode.', ImageTags:{Primary:'ep'}, RunTimeTicks:1800000000, UserData:{Played:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
 
     const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
     const film = process.env.JELLYH_TEST_MP4 ? fs.readFileSync(process.env.JELLYH_TEST_MP4) : null;
@@ -52,7 +52,7 @@ const fs = require('node:fs');
         else if (p.endsWith('/items/series-1')) data=series;
         else if (p.endsWith('/items/season-1')) data=season;
         else if (p.endsWith('/items/ep-1')) data=episode;
-        else if (p.endsWith('/playeditems/ep-1')) { episode.UserData.IsPlayed = req.method==='POST'; data=episode; }
+        else if (p.endsWith('/playeditems/ep-1')) { episode.UserData.Played = req.method==='POST'; data=episode; }
         else if (p.endsWith('/items') && q.includes('parentid=series-1')) data={Items:[season],TotalRecordCount:1};
         else if (p.endsWith('/items') && q.includes('parentid=season-1')) data={Items:[episode],TotalRecordCount:1};
         else if (p.endsWith('/playbackinfo')) data={MediaSources:[source],PlaySessionId:'fixture-playback'};
@@ -142,10 +142,10 @@ const fs = require('node:fs');
         assert.ok(requests.some(r=>r[0]==='DELETE'&&r[1].endsWith('/playeditems/ep-1')), 'marquer non vu n’a pas appelé le serveur');
         assert.equal(await det.locator('.jhtv-playstate:visible').evaluate(b=>b.__clicks), 2, 'deux clics pour une touche Entrée');
         // Le badge doit refléter la valeur du serveur au rechargement.
-        episode.UserData.IsPlayed = true;
+        episode.UserData.Played = true;
         await page.reload({waitUntil:'domcontentloaded'});
         await page.locator('.jhtv-details:visible .jhtv-playstate').filter({hasText:'Vu'}).waitFor();
-        episode.UserData.IsPlayed = false;
+        episode.UserData.Played = false;
         console.log('TV/Android : saison → liste d’épisodes, épisode → fiche (résumé, état lu, bouton lecture, crédits) : OK');
     } catch(e) {
         if (page && !page.isClosed()) { try { console.error(page.url(), (await page.locator('body').innerText({timeout:1500})).slice(0,1000)); } catch {} }
