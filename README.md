@@ -1,6 +1,12 @@
-# JellyH Android 0.1.8
+# JellyH Android 0.1.10
 
 Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.3.9 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+
+## 0.1.10 — le tiré déclenche l’analyse du serveur
+
+- Glisser le contenu vers le bas ne recharge plus seulement la vue : l’analyse du serveur est déclenchée sur le périmètre de l’écran courant, avec les paramètres de « Analyser les nouveaux fichiers et les fichiers mis à jour » du client web officiel (`metadataRefreshMode=Default`, `imageRefreshMode=Default`).
+- Accueil → scan de toutes les médiathèques ; médiathèque → cette médiathèque (nouveaux fichiers et modifications) ; fiche film ou épisode → cet élément ; fiche série ou saison → analyse récursive, les nouveaux épisodes sont détectés. La page se recharge ensuite.
+- 0.1.9 avait introduit l’appel ciblé par écran (`jellyhScopedRefresh`) ; 0.1.10 ajoute les paramètres de détection que Jellyfin 12 exige (l’ancien paramètre `Recursive` y est ignoré).
 
 ## 0.1.4 — lu/non lu interactif
 
