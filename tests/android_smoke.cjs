@@ -13,8 +13,8 @@ const fs = require('node:fs');
         { Name:'Ben SansPhoto', Id:'person-2', Role:'Le vilain', Type:'Actor' },
         { Name:'Claude Cameraman', Id:'person-3', Type:'Director' }
     ] };
-    const series = { Id:'series-1', Type:'Series', MediaType:'Video', ServerId:sid, Name:'Ma série', Overview:'Résumé série.', ImageTags:{Primary:'ps'}, BackdropImageTags:['hb'], RunTimeTicks:1200000000, UserData:{IsPlayed:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
-    const season = { Id:'season-1', Type:'Season', MediaType:'Video', ServerId:sid, Name:'Saison 1', SeriesName:'Ma série', ParentId:series.Id, IndexNumber:1, ImageTags:{Primary:'sea'}, UserData:{IsPlayed:false,PlaybackPositionTicks:0} };
+    const series = { Id:'series-1', Type:'Series', MediaType:'Video', ServerId:sid, Name:'Ma série', Overview:'Résumé série.', ImageTags:{Primary:'ps'}, BackdropImageTags:['hb'], RunTimeTicks:1200000000, UserData:{IsPlayed:false,PlaybackPositionTicks:0,UnplayedItemCount:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
+    const season = { Id:'season-1', Type:'Season', MediaType:'Video', ServerId:sid, Name:'Saison 1', SeriesName:'Ma série', ParentId:series.Id, IndexNumber:1, ImageTags:{Primary:'sea'}, UserData:{IsPlayed:false,PlaybackPositionTicks:0,UnplayedItemCount:1} };
     const episode = { Id:'ep-1', Type:'Episode', MediaType:'Video', ServerId:sid, Name:'Épisode pilote', SeriesName:'Ma série', SeasonName:'Saison 1', SeriesId:series.Id, ParentId:season.Id, ParentIndexNumber:1, IndexNumber:1, Overview:'Résumé de l’épisode.', ImageTags:{Primary:'ep'}, RunTimeTicks:1800000000, UserData:{IsPlayed:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
 
     const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
@@ -113,10 +113,12 @@ const fs = require('node:fs');
         await home2.locator('.jhtv-title').filter({hasText:'Film de validation'}).waitFor();
         await home2.getByRole('button',{name:'Ouvrir : Ma série'}).first().click();
         await page.locator('.jhtv-details .jhtv-card').filter({hasText:'Saison 1'}).waitFor();
+        assert.equal(await page.locator('.jhtv-details:visible .jhtv-playstate').innerText(), 'Vu', 'une série dont tous les épisodes sont vus doit être marquée vue');
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Enter');
         await page.waitForURL(/details\?id=season-1/);
         await page.locator('.jhtv-details .jhtv-episode').filter({hasText:'Épisode pilote'}).waitFor();
+        assert.equal(await page.locator('.jhtv-details:visible .jhtv-playstate').innerText(), 'Non vu', 'une saison avec un épisode non vu doit être marquée non vue');
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Enter');
         await page.waitForURL(/details\?id=ep-1/);
