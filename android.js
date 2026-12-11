@@ -67,4 +67,59 @@ localStorage.setItem('layout','mobile-legacy');
         if (route==='/home' || route==='/selectserver') return 'root';
         return route && !/^\/(login|addserver|forgotpassword|wizard)/.test(route) ? 'content' : 'history';
     };
+
+    // Tirer vers le bas depuis le haut de n’importe quelle page recharge la vue courante (nouveautés, épisodes, état serveur).
+    (() => {
+        let indicator = null;
+        const ptr = { startY:0, startX:0, scroller:null, pull:0, busy:false };
+        const show = pull => {
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.className = 'jhtv-ptr';
+                document.body.append(indicator);
+            }
+            indicator.textContent = ptr.busy ? 'Actualisation…' : pull >= 56 ? 'Relâcher pour actualiser' : 'Tirer pour actualiser';
+            indicator.style.transform = `translate(-50%, ${Math.min(pull, 88) - (ptr.busy ? 0 : 46)}px)`;
+            indicator.style.opacity = ptr.busy ? '1' : String(Math.min(1, pull / 40));
+        };
+        const scrollerFor = target => {
+            let node = target instanceof Element ? target : null;
+            while (node && node !== document.body) {
+                const style = getComputedStyle(node);
+                if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight - 1) return node;
+                node = node.parentElement;
+            }
+            return document.scrollingElement || document.documentElement;
+        };
+        document.addEventListener('touchstart', event => {
+            if (ptr.busy || event.touches.length !== 1) return;
+            if (event.target instanceof Element && event.target.closest('.jhtv-home-options, .jhtv-sortpanel, .jhtv-menu')) return;
+            const scroller = scrollerFor(event.target);
+            if (scroller.scrollTop > 0) return;
+            ptr.scroller = scroller; ptr.startY = event.touches[0].clientY; ptr.startX = event.touches[0].clientX; ptr.pull = 0;
+        }, {capture:true, passive:true});
+        document.addEventListener('touchmove', event => {
+            if (!ptr.scroller) return;
+            const touch = event.touches[0];
+            const dy = touch.clientY - ptr.startY, dx = touch.clientX - ptr.startX;
+            if (dy <= 0 || Math.abs(dx) > dy) { ptr.scroller = null; return; }
+            if (ptr.scroller.scrollTop > 0) { ptr.scroller = null; return; }
+            if (dy > 12) {
+                event.preventDefault();
+                ptr.pull = dy;
+                show(dy);
+            }
+        }, {capture:true, passive:false});
+        const finish = () => {
+            if (!ptr.scroller) return;
+            const armed = ptr.pull >= 56;
+            ptr.scroller = null; ptr.pull = 0;
+            if (!armed) { if (indicator) indicator.style.opacity = '0'; return; }
+            ptr.busy = true;
+            show(88);
+            setTimeout(() => location.reload(), 250);
+        };
+        document.addEventListener('touchend', finish, {capture:true});
+        document.addEventListener('touchcancel', finish, {capture:true});
+    })();
 })();

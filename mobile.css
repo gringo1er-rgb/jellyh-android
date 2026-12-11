@@ -5,6 +5,7 @@ body .jhtv .jhtv-sortopt { min-height:44px; touch-action:manipulation; }
 body .jhtv .jhtv-home-options { width:min(37em,94vw); max-height:88dvh; padding:14px; }
 body .jhtv .jhtv-home-toggle { gap:8px; padding:8px; }
 body .jhtv .jhtv-home-options .jhtv-actions { flex-wrap:wrap; }
+.jhtv-ptr { position:fixed; z-index:9; top:58px; left:50%; transform:translate(-50%,-46px); background:#12232e; border:1px solid #567281; color:#d5e0e5; border-radius:1.2em; padding:6px 16px; font-size:12px; white-space:nowrap; pointer-events:none; opacity:0; transition:transform 120ms ease-out, opacity 120ms ease-out; }
 body .jhtv .jhtv-menu { touch-action:pan-y; overscroll-behavior:contain; }
 @media (max-width: 700px), (max-height: 480px) {
     body .jhtv .jhtv-menu {

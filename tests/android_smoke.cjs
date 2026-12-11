@@ -82,6 +82,20 @@ const fs = require('node:fs');
         await home.locator('.jhtv-title').filter({hasText:item.Name}).waitFor();
         const homeHero = await home.locator('.jhtv-hero').evaluate(e => e.getBoundingClientRect().height / innerHeight);
         assert.ok(homeHero <= 0.22, `bandeau d'accueil trop haut : ${(homeHero*100).toFixed(0)}%`);
+        // Tirer vers le bas depuis le haut de l’accueil recharge la vue (nouveaux éléments).
+        const latestBefore = requests.filter(r=>r[1].endsWith('/items/latest')).length;
+        await page.evaluate(()=>{
+            const shelf=document.querySelector('.jhtv-home .jhtv-shelf')||document.querySelector('.jhtv-home');
+            const mk=(type,y)=>shelf.dispatchEvent(new TouchEvent(type,{
+                touches:type==='touchend'?[]:[new Touch({identifier:7,target:shelf,clientX:200,clientY:y})],
+                changedTouches:[new Touch({identifier:7,target:shelf,clientX:200,clientY:y})],
+                bubbles:true,cancelable:true}));
+            mk('touchstart',300); mk('touchmove',330); mk('touchmove',360); mk('touchmove',392); mk('touchend',392);
+        });
+        const t0=Date.now();
+        while (requests.filter(r=>r[1].endsWith('/items/latest')).length <= latestBefore && Date.now()-t0 < 20000) await new Promise(r=>setTimeout(r,250));
+        assert.ok(requests.filter(r=>r[1].endsWith('/items/latest')).length > latestBefore, 'le tiré-à-rafrachir n’a pas rechargé les nouveautés');
+        await page.waitForFunction(()=>!!document.querySelector('.jhtv-home .jhtv-title'), null, {timeout:20000});
         assert.ok(requests.some(r=>r[0]==='POST'&&r[1].endsWith('/authenticatebyname')));
         assert.equal(await home.locator('.jhtv-menu').evaluate(n=>getComputedStyle(n).flexDirection),'row');
         assert.ok(await home.locator('.jhtv-card').first().evaluate(n=>n.getBoundingClientRect().width>=80));
