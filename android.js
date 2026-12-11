@@ -72,13 +72,13 @@ localStorage.setItem('layout','mobile-legacy');
     (() => {
         let indicator = null;
         const ptr = { startY:0, startX:0, scroller:null, pull:0, busy:false };
-        const show = pull => {
+        const show = (pull, label) => {
             if (!indicator) {
                 indicator = document.createElement('div');
                 indicator.className = 'jhtv-ptr';
                 document.body.append(indicator);
             }
-            indicator.textContent = ptr.busy ? 'Actualisation…' : pull >= 56 ? 'Relâcher pour actualiser' : 'Tirer pour actualiser';
+            indicator.textContent = label || (ptr.busy ? 'Actualisation…' : pull >= 56 ? 'Relâcher pour actualiser' : 'Tirer pour actualiser');
             indicator.style.transform = `translate(-50%, ${Math.min(pull, 88) - (ptr.busy ? 0 : 46)}px)`;
             indicator.style.opacity = ptr.busy ? '1' : String(Math.min(1, pull / 40));
         };
@@ -116,8 +116,17 @@ localStorage.setItem('layout','mobile-legacy');
             ptr.scroller = null; ptr.pull = 0;
             if (!armed) { if (indicator) indicator.style.opacity = '0'; return; }
             ptr.busy = true;
-            show(88);
-            setTimeout(() => location.reload(), 250);
+            show(88, 'Actualisation…');
+            (async () => {
+                try {
+                    if (window.jellyhScopedRefresh) {
+                        indicator.textContent = 'Analyse du serveur…';
+                        await window.jellyhScopedRefresh();
+                    }
+                } catch (e) { /* le scan est best-effort, la page se recharge quand même */ }
+                await new Promise(r => setTimeout(r, 1200)); // laisse le serveur indexer les petits écarts
+                location.reload();
+            })();
         };
         document.addEventListener('touchend', finish, {capture:true});
         document.addEventListener('touchcancel', finish, {capture:true});

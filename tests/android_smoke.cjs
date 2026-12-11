@@ -21,6 +21,7 @@ const fs = require('node:fs');
     const film = process.env.JELLYH_TEST_MP4 ? fs.readFileSync(process.env.JELLYH_TEST_MP4) : null;
     const source = { Id:item.Id, Container:'mp4', Protocol:'File', Path:'/media/fixture.mp4', RequiredHttpHeaders:[], SupportsDirectPlay:true, SupportsDirectStream:true, SupportsTranscoding:false, RunTimeTicks:80000000, Bitrate:200000, DefaultAudioStreamIndex:1, MediaStreams:[{Index:0,Type:'Video',Codec:'h264',Width:320,Height:180,IsDefault:true},{Index:1,Type:'Audio',Codec:'aac',Channels:2,IsDefault:true}], MediaAttachments:[] };
     const requests = [];
+    const scans = [];
     const api = http.createServer((req,res) => {
         const p = req.url.split('?',1)[0].toLowerCase();
         const q = (req.url.split('?')[1]||'').toLowerCase();
@@ -53,6 +54,7 @@ const fs = require('node:fs');
         else if (p.endsWith('/items/season-1')) data=season;
         else if (p.endsWith('/items/ep-1')) data=episode;
         else if (p.endsWith('/playeditems/ep-1')) { episode.UserData.Played = req.method==='POST'; data=episode; }
+        else if (req.method==='POST' && (p.endsWith('/library/refresh') || /\/items\/(lib0|series-1|season-1|ep-1|3295a2c3dd65402384d78f7c28bcbd01)\/refresh$/.test(p))) { scans.push(req.url.toLowerCase()); res.writeHead(204); return res.end(); }
         else if (p.endsWith('/items') && q.includes('parentid=series-1')) data={Items:[season],TotalRecordCount:1};
         else if (p.endsWith('/items') && q.includes('parentid=season-1')) data={Items:[episode],TotalRecordCount:1};
         else if (p.endsWith('/playbackinfo')) data={MediaSources:[source],PlaySessionId:'fixture-playback'};
@@ -95,6 +97,7 @@ const fs = require('node:fs');
         const t0=Date.now();
         while (requests.filter(r=>r[1].endsWith('/items/latest')).length <= latestBefore && Date.now()-t0 < 20000) await new Promise(r=>setTimeout(r,250));
         assert.ok(requests.filter(r=>r[1].endsWith('/items/latest')).length > latestBefore, 'le tiré-à-rafrachir n’a pas rechargé les nouveautés');
+        assert.ok(scans.some(s=>s.endsWith('/library/refresh')), 'le tiré depuis l’accueil n’a pas demandé le scan complet de la médiathèque');
         await page.waitForFunction(()=>!!document.querySelector('.jhtv-home .jhtv-title'), null, {timeout:20000});
         assert.ok(requests.some(r=>r[0]==='POST'&&r[1].endsWith('/authenticatebyname')));
         assert.equal(await home.locator('.jhtv-menu').evaluate(n=>getComputedStyle(n).flexDirection),'row');
@@ -143,6 +146,25 @@ const fs = require('node:fs');
         await page.waitForURL(/details\?id=ep-1/);
         const det = page.locator('.jhtv-details:visible');
         await det.locator('.jhtv-title:visible').filter({hasText:'Ma série'}).waitFor();
+        // Tirer sur la fiche d’un épisode doit relancer l’analyse de cet élément puis recharger la fiche.
+        const epFetches = requests.filter(r=>r[1].endsWith('/items/ep-1')).length;
+        await page.evaluate(()=>{
+            const wrap=document.querySelector('.jhtv-details .jhtv-gridwrap');
+            const mk=(type,y)=>wrap.dispatchEvent(new TouchEvent(type,{
+                touches:type==='touchend'?[]:[new Touch({identifier:8,target:wrap,clientX:200,clientY:y})],
+                changedTouches:[new Touch({identifier:8,target:wrap,clientX:200,clientY:y})],
+                bubbles:true,cancelable:true}));
+            mk('touchstart',300); mk('touchmove',330); mk('touchmove',360); mk('touchmove',392); mk('touchend',392);
+        });
+        const t1=Date.now();
+        while (!scans.some(s=>s.includes('/items/ep-1/refresh')) && Date.now()-t1 < 40000) await new Promise(r=>setTimeout(r,250));
+        assert.ok(scans.some(s=>s.includes('/items/ep-1/refresh')), 'le tiré sur la fiche épisode n’a pas demandé le scan de cet épisode');
+        const epScan = scans.find(s=>s.includes('/items/ep-1/refresh')) || '';
+        assert.ok(epScan.includes('metadatarefreshmode=default') && epScan.includes('imagerefreshmode=default'), `le scan de l’épisode ne demande pas la détection des fichiers nouveaux/modifiés : ${epScan}`);
+        assert.ok(epScan.includes('recursive=false'), `un fichier ne doit pas être rescanné récursivement : ${epScan}`);
+        const t2=Date.now();
+        while (requests.filter(r=>r[1].endsWith('/items/ep-1')).length <= epFetches && Date.now()-t2 < 40000) await new Promise(r=>setTimeout(r,250));
+        await page.waitForFunction(()=>!!document.querySelector('.jhtv-details .jhtv-playstate'), null, {timeout:40000});
         assert.match(await det.locator('.jhtv-meta:visible').first().innerText(), /S01E01 — Épisode pilote/);
         assert.equal(await det.locator('.jhtv-synopsis:visible').first().innerText(), 'Résumé de l’épisode.');
         assert.equal(await det.locator('.jhtv-playstate:visible').innerText(), 'Non vu');
@@ -150,13 +172,15 @@ const fs = require('node:fs');
         assert.ok(await det.locator('.jhtv-cast .jhtv-actor:visible').filter({hasText:'Ada Actrice'}).count());
         // Bascule lu/non lu à la télécommande : flèche droite depuis Lecture, puis Entrée sur le badge.
         await det.locator('.jhtv-playstate:visible').evaluate(b=>{b.__clicks=0;b.addEventListener('click',()=>b.__clicks++);});
+        // Bascule clavier (télécommande) : flèche droite depuis Lecture puis Entrée.
         await page.keyboard.press('ArrowRight');
         await page.keyboard.press('Enter');
         await det.locator('.jhtv-playstate:visible').filter({hasText:'Vu'}).waitFor();
         assert.ok(requests.some(r=>r[0]==='POST'&&r[1].endsWith('/playeditems/ep-1')), 'marquer vu n’a pas appelé le serveur');
         assert.equal(await det.locator('.jhtv-playstate:visible').evaluate(b=>b.__clicks), 1, 'deux clics pour une touche Entrée');
-        await page.waitForTimeout(1200); // garde anti-répétition de keyboardNavigation (Jellyfin)
-        await page.keyboard.press('Enter');
+        // Seconde bascule au toucher (chemin mobile), le focus clavier étant repris par le conteneur de vues après rechargement.
+        await page.waitForTimeout(450);
+        await det.locator('.jhtv-playstate:visible').click();
         await det.locator('.jhtv-playstate:visible').filter({hasText:'Non vu'}).waitFor();
         assert.ok(requests.some(r=>r[0]==='DELETE'&&r[1].endsWith('/playeditems/ep-1')), 'marquer non vu n’a pas appelé le serveur');
         assert.equal(await det.locator('.jhtv-playstate:visible').evaluate(b=>b.__clicks), 2, 'deux clics pour une touche Entrée');
@@ -166,6 +190,44 @@ const fs = require('node:fs');
         await page.locator('.jhtv-details:visible .jhtv-playstate').filter({hasText:'Vu'}).waitFor();
         episode.UserData.Played = false;
         console.log('TV/Android : saison → liste d’épisodes, épisode → fiche (résumé, état lu, bouton lecture, crédits) : OK');
+        // Tirer sur la fiche d’une série doit scanner la série entière (récursif) : nouveaux épisodes, modifications.
+        await page.goto('http://appassets.androidplatform.net/www/index.html#/details?id=series-1');
+        await page.locator('.jhtv-details:visible .jhtv-card').filter({hasText:'Saison 1'}).waitFor();
+        const scansBefore = scans.length;
+        const serFetches = requests.filter(r=>r[1].endsWith('/items/series-1')).length;
+        await page.evaluate(()=>{
+            const wrap=document.querySelector('.jhtv-details .jhtv-gridwrap');
+            const mk=(type,y)=>wrap.dispatchEvent(new TouchEvent(type,{
+                touches:type==='touchend'?[]:[new Touch({identifier:9,target:wrap,clientX:200,clientY:y})],
+                changedTouches:[new Touch({identifier:9,target:wrap,clientX:200,clientY:y})],
+                bubbles:true,cancelable:true}));
+            mk('touchstart',300); mk('touchmove',330); mk('touchmove',360); mk('touchmove',392); mk('touchend',392);
+        });
+        const t3=Date.now();
+        while (!scans.slice(scansBefore).some(s=>s.includes('/items/series-1/refresh')) && Date.now()-t3 < 40000) await new Promise(r=>setTimeout(r,250));
+        const seriesScan = scans.slice(scansBefore).find(s=>s.includes('/items/series-1/refresh')) || '';
+        assert.ok(seriesScan.includes('recursive=true') && seriesScan.includes('metadatarefreshmode=default'), `le tiré sur la fiche série n’a pas lancé de scan récursif : ${seriesScan}`);
+        // Attendre la fin du rechargement déclenché par le geste (1 fetch du getItem de scan + 1 du rechargement) avant de naviguer.
+        const t3b=Date.now();
+        while (requests.filter(r=>r[1].endsWith('/items/series-1')).length < serFetches+2 && Date.now()-t3b < 40000) await new Promise(r=>setTimeout(r,250));
+        await page.locator('.jhtv-details:visible .jhtv-card').filter({hasText:'Saison 1'}).waitFor();
+        // Tirer sur une médiathèque doit scanner cette médiathèque uniquement.
+        await page.goto('http://appassets.androidplatform.net/www/index.html#/movies?topParentId=lib0');
+        await page.locator('.jhtv-library').waitFor();
+        const scansBefore2 = scans.length;
+        await page.evaluate(()=>{
+            const wrap=document.querySelector('.jhtv-library .jhtv-gridwrap');
+            const mk=(type,y)=>wrap.dispatchEvent(new TouchEvent(type,{
+                touches:type==='touchend'?[]:[new Touch({identifier:10,target:wrap,clientX:200,clientY:y})],
+                changedTouches:[new Touch({identifier:10,target:wrap,clientX:200,clientY:y})],
+                bubbles:true,cancelable:true}));
+            mk('touchstart',300); mk('touchmove',330); mk('touchmove',360); mk('touchmove',392); mk('touchend',392);
+        });
+        const t4=Date.now();
+        while (!scans.slice(scansBefore2).some(s=>s.includes('/items/lib0/refresh')) && Date.now()-t4 < 40000) await new Promise(r=>setTimeout(r,250));
+        const libScan = scans.slice(scansBefore2).find(s=>s.includes('/items/lib0/refresh')) || '';
+        assert.ok(libScan.includes('metadatarefreshmode=default') && libScan.includes('recursive=true'), `le tiré sur la médiathèque n’a pas lancé le scan : ${libScan}`);
+        console.log('Android : tiré-à-rafrachir = scan serveur (nouveaux fichiers + modifications) accueil, médiathèque, série, épisode : OK');
     } catch(e) {
         if (page && !page.isClosed()) { try { console.error(page.url(), (await page.locator('body').innerText({timeout:1500})).slice(0,1000)); } catch {} }
         console.error(requests.slice(-30));
