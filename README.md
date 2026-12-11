@@ -1,4 +1,4 @@
-# JellyH Android 0.1.6
+# JellyH Android 0.1.7
 
 Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.3.9 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
 
