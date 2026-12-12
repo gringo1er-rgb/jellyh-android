@@ -1,6 +1,10 @@
-# JellyH Android 0.1.13
+# JellyH Android 0.1.14
 
 Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.3.9 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+
+## 0.1.14 — tri séries par date d'ajout du dernier épisode
+
+- Nouvelle option « Date d'ajout du dernier épisode » pour les séries : c'est elle qui remonte une série quand un épisode vient d'arriver (la date du dossier Série ne bouge pas). L'ancien « Date d'ajout » devient « Date d'ajout de la série ». Bundle JellyH TV 0.4.7. Mise à jour sans désinstallation (même clé de signature).
 
 ## 0.1.13 — tris par type de médiathèque
 
