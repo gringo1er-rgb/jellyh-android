@@ -35,6 +35,9 @@ html = html.replace('</head>', '<link rel="stylesheet" href="../mobile.css"></he
 html = html.replace('JellyH TV', 'JellyH')
 p.write_text(html)
 shutil.copyfile(root/'android.js', assets/'android.js')
+_m = re.search(r"versionName '([^']+)'", (root/'app'/'build.gradle').read_text())
+with open(assets/'android.js', 'a', encoding='utf-8') as f:
+    f.write("\nwindow.JELLYH_VERSION = '%s';\n" % (_m.group(1) if _m else '0.0.0'))
 p = www/'config.json'
 config = json.loads(p.read_text())
 config['multiserver'] = True
