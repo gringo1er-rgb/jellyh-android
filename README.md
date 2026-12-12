@@ -1,6 +1,10 @@
-# JellyH Android 0.1.16
+# JellyH Android 0.1.17
 
 Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.3.9 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+
+## 0.1.17 — affiche de la série en secours
+
+- Épisodes en accueil : affiche de la saison, sinon affiche de la série (cas « Dexter : Resurrection »), jamais de fond d'écran. Chaîne d'images identique au client officiel. Bundle JellyH TV 0.4.10. Mise à jour sans désinstallation (même clé de signature).
 
 ## 0.1.16 — affiches réelles uniquement
 
