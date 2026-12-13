@@ -1,6 +1,12 @@
-# JellyH Android 0.1.19
+# JellyH Android 0.1.21
 
-Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.3.9 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.15 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+
+## 0.1.21 — loupe souris et sortie de recherche débloquée
+
+- **Loupe au pointeur/souris** : la loupe réagit désormais aussi aux événements `pointerup`/`touchend` (en plus du `click`), avec anti-rebond — elle fonctionne à la souris, au pavé tactile et aux télécommandes à pointeur, plus seulement au tap doigt.
+- **Sortie de la recherche débloquée** : la page de recherche (route React) libère maintenant le routeur interne (événement `viewshow`) — la touche **Retour** (Escape, 10009 Samsung, 461 webOS), le bouton « ← » et la **flèche gauche** du clavier virtuel (depuis la première colonne) ramènent enfin à l'écran précédent au lieu de geler la navigation.
+- Bundle JellyH TV **0.4.15**. Mise à jour sans désinstallation (même clé de signature). Vérification : `sha256sum -c SHA256SUMS.txt`.
 
 ## 0.1.20 — loupe de recherche
 
