@@ -18,7 +18,7 @@ const fs = require('node:fs');
     const season = { Id:'season-1', Type:'Season', MediaType:'Video', ServerId:sid, Name:'Saison 1', SeriesName:'Ma série', ParentId:series.Id, IndexNumber:1, ImageTags:{Primary:'sea'}, UserData:{IsPlayed:false,PlaybackPositionTicks:0,UnplayedItemCount:1} };
     const episode = { Id:'ep-1', Type:'Episode', MediaType:'Video', ServerId:sid, Name:'Épisode pilote', SeriesName:'Ma série', SeasonName:'Saison 1', SeriesId:series.Id, ParentId:season.Id, ParentIndexNumber:1, IndexNumber:1, Overview:'Résumé de l’épisode.', ImageTags:{Primary:'ep'}, RunTimeTicks:1800000000, UserData:{Played:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
 
-    const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true,EnableContentDownload:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
+    const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true,EnableContentDownloading:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
     const libItems = Array.from({length:60},(_,i)=>({ Id:`lib-item-${i+1}`, Type:'Movie', MediaType:'Video', ServerId:sid, Name:`Titre ${String(i+1).padStart(2,'0')}`, ImageTags:{Primary:'p'}, UserData:{PlaybackPositionTicks:0} }));
     const libQueries = [];
     const film = process.env.JELLYH_TEST_MP4 ? fs.readFileSync(process.env.JELLYH_TEST_MP4) : null;

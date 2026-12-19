@@ -76,9 +76,14 @@ localStorage.setItem('layout','mobile-legacy');
         const dlBridge = () => typeof window.JellyHDownloads !== 'undefined';
         let dlPolicy = false;
         const refreshDl = () => {
-            if (!dlBridge() || !window.ApiClient || !window.ApiClient.getUser) return Promise.resolve(false);
-            return window.ApiClient.getUser(window.ApiClient.getCurrentUserId())
-                .then(u => { const on = !!(u && u.Policy && u.Policy.EnableContentDownload); const changed = on !== dlPolicy; dlPolicy = on; return changed; })
+            if (!dlBridge() || !window.ApiClient) return Promise.resolve(false);
+            const api = window.ApiClient;
+            // Le champ officiel de la politique Jellyfin est EnableContentDownloading ; l'ancien nom reste toléré.
+            const read = u => { const p = u && u.Policy; return !!(p && (p.EnableContentDownloading || p.EnableContentDownload)); };
+            const probe = api.getCurrentUser ? api.getCurrentUser() : api.getUser(api.getCurrentUserId());
+            return Promise.resolve(probe)
+                .then(u => u && u.Policy ? u : (api.getUser ? api.getUser(api.getCurrentUserId()) : null))
+                .then(u => { const on = read(u); const changed = on !== dlPolicy; dlPolicy = on; return changed; })
                 .catch(() => false);
         };
         const dlOn = () => dlBridge() && dlPolicy;
