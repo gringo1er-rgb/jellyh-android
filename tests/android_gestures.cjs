@@ -23,7 +23,7 @@ const { execFileSync } = require('node:child_process');
         else if (p.endsWith('/users/public')) data=[];
         else if (p.endsWith('/users/authenticatebyname')) data={User:user,AccessToken:'FIXTURE_ONLY',ServerId:sid,SessionInfo:{Id:'fixture'}};
         else if (p.endsWith('/users/me') || p.endsWith(`/users/${uid}`)) data=user;
-        else if (p.endsWith('/items/latest')) data=[];
+        else if (p.endsWith('/items/latest')) data=[...Array(8)].map((_,i)=>({Id:'g'+i,Type:'Movie',MediaType:'Video',Name:'Film g'+i,ServerId:sid,ImageTags:{Primary:'x'},UserData:{Played:false,IsFavorite:false}}));
         else if (/\/(views|userviews)$/.test(p)) data={Items:Array.from({length:10},(_,i)=>lib('lib'+i)),TotalRecordCount:10};
         else if (/\/(nextup|resume|items|similar|collections)$/.test(p)) data={Items:[],TotalRecordCount:0};
         else if (p.includes('displaypreferences')) data={Id:'usersettings',CustomPrefs:{}};
@@ -44,9 +44,9 @@ const { execFileSync } = require('node:child_process');
         await page.locator('#txtManualName').fill('Test JellyH');
         await page.locator('#txtManualPassword').fill('fixture');
         await page.locator('form:has(input[type=password]) button[type=submit]').first().click();
-        const menu = page.locator('.jhtv-home .jhtv-menu');
-        await menu.locator('.jhtv-link').first().waitFor();
-        await menu.getByText('Biblio lib9', {exact:true}).waitFor();
+        const track = page.locator('.jhtv-home .jhtv-track').first();
+        await track.locator('.jhtv-card').first().waitFor();
+        await page.locator('.jhtv-tabs button', {hasText:'Médiathèques'}).waitFor();
 
         const cdp = await page.context().newCDPSession(page);
         const sendTouch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {
@@ -56,7 +56,7 @@ const { execFileSync } = require('node:child_process');
         const mode = process.argv[2] || 'all';
         if (mode!=='back') {
             const home = page.url();
-            await menu.evaluate(el=>{el.scrollLeft=0;});
+            await track.evaluate(el=>{el.scrollLeft=0;});
             // Un vrai MotionEvent Android (pas un déplacement de souris CDP).
             const density = await page.evaluate(()=>devicePixelRatio);
             const inset = adb(['dumpsys','window','displays']).match(/type=statusBars frame=\[0,0\]\[\d+,(\d+)\] visible=true/);
@@ -64,38 +64,38 @@ const { execFileSync } = require('node:child_process');
             // Login may still be closing the keyboard; use the settled viewport, not its first layout.
             await page.waitForTimeout(950);
             await page.waitForFunction(()=>{
-                const r=document.querySelector('.jhtv-home .jhtv-menu').getBoundingClientRect();
-                return document.elementFromPoint(r.right-36,r.top+r.height/2)?.closest('.jhtv-menu');
+                const r=document.querySelector('.jhtv-home .jhtv-track').getBoundingClientRect();
+                return document.elementFromPoint(r.right-36,r.top+r.height/2)?.closest('.jhtv-track');
             });
-            const box = await menu.boundingBox();
+            const box = await track.boundingBox();
             const y = box.y + box.height/2;
             const screenY = Math.round(y*density + Number(inset[1]));
             const screenX = x=>String(Math.round(x*density));
             // Sonde : la première injection tactile suivant un démarrage à froid peut se perdre ; on attend que le WebView réponde.
             for (let probe=0; probe<5; probe++) {
                 await page.evaluate(()=>{window.__jellyhProbe=[];window.addEventListener('pointerdown',e=>window.__jellyhProbe.push(1),{once:true});});
-                adb(['input','tap','360','600']); // zone hero neutre, jamais un lien
+                adb(['input','tap','60','250']); // zone hero neutre, jamais un lien
                 await page.waitForTimeout(500);
                 if (await page.evaluate(()=>window.__jellyhProbe.length)) break;
                 if (probe===4) assert.fail('l’injection tactile n’atteint pas le WebView');
             }
-            await menu.evaluate(el=>{el.scrollLeft=0;});
+            await track.evaluate(el=>{el.scrollLeft=0;});
             let swiped=false;
             for (let attempt=0; attempt<4 && !swiped; attempt++) {
                 await page.evaluate(()=>{window.__jellyhTouchTest=[];for (const k of ['pointerdown','scroll']) window.addEventListener(k,e=>window.__jellyhTouchTest.push([k,e.target.className]),true);});
                 adb(['input','swipe',screenX(box.x+box.width-60),String(screenY),screenX(box.x+36),String(screenY),'450']);
-                try { await page.waitForFunction(()=>document.querySelector('.jhtv-home .jhtv-menu')?.scrollLeft>40,null,{timeout:2500}); swiped=true; }
+                try { await page.waitForFunction(()=>document.querySelector('.jhtv-home .jhtv-track')?.scrollLeft>40,null,{timeout:2500}); swiped=true; }
                 catch { await page.waitForTimeout(600); }
             }
             if (!swiped) {
-                const state = await menu.evaluate(n=>({ offset:n.scrollLeft, onTop:!!document.elementFromPoint(n.clientWidth/2,29)?.closest('.jhtv-menu') }));
+                const state = await track.evaluate(n=>({ offset:n.scrollLeft, onTop:!!document.elementFromPoint(n.clientWidth/2,n.getBoundingClientRect().top+8)?.closest('.jhtv-track') }));
                 const events=await page.evaluate(()=>window.__jellyhTouchTest);
                 assert.fail(`le geste Android n’a pas déroulé le menu : ${JSON.stringify({state,box,screenY,density,events})}`);
             }
             assert.equal(page.url(),home,'le défilement a ouvert une médiathèque');
             // Rejoue sur le lien le clic tardif que certains gestes remontent au WebView.
             for (const end of ['pointerup','pointercancel']) {
-                const blocked = await menu.getByText('Biblio lib0',{exact:true}).evaluate((link,end)=>{
+                const blocked = await track.locator('.jhtv-card').first().evaluate((link,end)=>{
                     const input = (type,x,y) => new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:'touch',pointerId:6,isPrimary:true,clientX:x,clientY:y,detail:type==='click'?1:0});
                     link.dispatchEvent(input('pointerdown',30,20));
                     link.dispatchEvent(input('pointermove',44,30));
@@ -108,11 +108,10 @@ const { execFileSync } = require('node:child_process');
             console.log('Défilement tactile réel et clics résiduels filtrés : OK');
         }
         if (mode!=='scroll') {
-            const link = menu.getByText('Biblio lib0',{exact:true});
-            await link.scrollIntoViewIfNeeded();
-            const pos = await link.boundingBox();
-            await sendTouch('touchStart', pos.x+pos.width/2,pos.y+pos.height/2);
-            await sendTouch('touchEnd');
+            await page.evaluate(()=>{ [...document.querySelectorAll('.jhtv-tabs button')].find(b=>b.textContent==='Médiathèques').click(); });
+            const card = page.locator('.jhtv-views-grid button', {hasText:'Biblio lib0'});
+            await card.waitFor();
+            await card.click();
             await page.waitForURL(/[#/](movies|list|tv)\?/);
             console.log('Ouverture par toucher :',new URL(page.url()).hash);
             // Simule une restauration sur la médiathèque sans entrée Accueil exploitable.
@@ -120,7 +119,7 @@ const { execFileSync } = require('node:child_process');
             assert.equal((await cdp.send('Page.getNavigationHistory')).currentIndex,0);
             adb(['input','keyevent','4']);
             await page.waitForURL(/#\/home$/,{timeout:10000});
-            await menu.locator('.jhtv-link').first().waitFor();
+            await page.locator('.jhtv-tabs button').first().waitFor();
             assert.match(adb(['dumpsys','activity','activities']),/topResumedActivity=.*app\.jellyh\.android/);
             console.log('Retour Android à l’accueil, même sans historique WebView : OK');
         }
