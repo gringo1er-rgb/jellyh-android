@@ -47,6 +47,7 @@ localStorage.setItem('layout','mobile-legacy');
     }, true);
 
     window.jellyhAndroidBack = () => {
+        if (window.jellyhTabsClose?.()) return 'handled';
         const visible = selector => [...document.querySelectorAll(selector)].find(e=>e.getClientRects().length && getComputedStyle(e).visibility==='visible');
         if (visible('.mainDrawer.drawer-open')) {
             visible('.tmla-mask')?.click();
@@ -67,6 +68,76 @@ localStorage.setItem('layout','mobile-legacy');
         if (route==='/home' || route==='/selectserver') return 'root';
         return route && !/^\/(login|addserver|forgotpassword|wizard)/.test(route) ? 'content' : 'history';
     };
+
+    // Onglets façon Findroid : Accueil / Médiathèques en barre basse. Mobile uniquement —
+    // le bundle TV reste intact ; les bibliothèques proviennent du menu déjà construit.
+    (() => {
+        let tabsBar = null, viewsPanel = null, menuRef = null;
+        const build = () => {
+            tabsBar = document.createElement('nav');
+            tabsBar.className = 'jhtv-tabs';
+            tabsBar.setAttribute('aria-label', 'Onglets');
+            viewsPanel = document.createElement('div');
+            viewsPanel.className = 'jhtv-views';
+            viewsPanel.hidden = true;
+            viewsPanel.setAttribute('role', 'dialog');
+            viewsPanel.setAttribute('aria-label', 'Médiathèques');
+            document.body.append(viewsPanel, tabsBar);
+        };
+        const markActive = () => {
+            if (!tabsBar) return;
+            const active = menuRef?.querySelector('.jhtv-link[aria-current]')?.textContent.trim();
+            const route = location.hash.replace(/^#!?/, '').split('?')[0].replace(/^\//, '');
+            const isLibRoute = /^(movies|tv|list|livetv|music|musicvideos|photos|books)/.test(route);
+            const libActive = (viewsPanel && !viewsPanel.hidden) || isLibRoute || (active && active !== 'Accueil' && active !== 'Rechercher');
+            const homeActive = !libActive && (route === 'home' || route === '' || active === 'Accueil');
+            [...tabsBar.children].forEach((b, i) => {
+                const on = (i === 0 && homeActive) || (i === 1 && libActive);
+                if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+            });
+        };
+        const sync = () => {
+            if (!document.body) return; // android.js tourne dans <head> : body peut être null au départ
+            // Le viewContainer conserve les vues passées : ne considérer que les menus réellement visibles.
+            const visibleMenus = [...document.querySelectorAll('.jhtv-menu')].filter(m => m.getClientRects().length);
+            const menu = visibleMenus[visibleMenus.length - 1] || null;
+            if (!menu) { document.body.classList.remove('jellyh-tabs'); menuRef = null; return; }
+            if (!tabsBar) build();
+            if (menuRef !== menu) {
+                menuRef = menu;
+                const buttons = [...menu.querySelectorAll('.jhtv-link')];
+                const named = n => buttons.find(b => b.textContent.trim() === n);
+                const homeBtn = named('Accueil'), favBtn = named('Favoris');
+                const views = buttons.filter(b => b !== homeBtn && b !== favBtn && !b.hasAttribute('aria-haspopup') && !['Rechercher', 'Options de l’accueil'].includes(b.textContent.trim()));
+                const mk = (label, fn) => {
+                    const b = document.createElement('button');
+                    b.type = 'button'; b.textContent = label; b.onclick = fn;
+                    tabsBar.append(b);
+                };
+                tabsBar.replaceChildren();
+                mk('Accueil', () => { viewsPanel.hidden = true; homeBtn?.click(); markActive(); });
+                mk('Médiathèques', () => { viewsPanel.hidden = !viewsPanel.hidden; markActive(); });
+                const grid = document.createElement('div');
+                grid.className = 'jhtv-views-grid';
+                for (const b of [...views, ...(favBtn ? [favBtn] : [])]) {
+                    const c = document.createElement('button');
+                    c.type = 'button'; c.textContent = b.textContent.trim();
+                    c.onclick = () => { viewsPanel.hidden = true; b.click(); };
+                    grid.append(c);
+                }
+                viewsPanel.replaceChildren(grid);
+            }
+            document.body.classList.add('jellyh-tabs');
+            markActive();
+        };
+        new MutationObserver(() => sync()).observe(document.documentElement, {childList: true, subtree: true});
+        window.addEventListener('hashchange', () => setTimeout(sync, 0));
+        window.jellyhTabsClose = () => {
+            if (viewsPanel && !viewsPanel.hidden) { viewsPanel.hidden = true; markActive(); return true; }
+            return false;
+        };
+        sync();
+    })();
 
     // Tirer vers le bas depuis le haut de n’importe quelle page recharge la vue courante (nouveautés, épisodes, état serveur).
     (() => {
@@ -93,7 +164,7 @@ localStorage.setItem('layout','mobile-legacy');
         };
         document.addEventListener('touchstart', event => {
             if (ptr.busy || event.touches.length !== 1) return;
-            if (event.target instanceof Element && event.target.closest('.jhtv-home-options, .jhtv-sortpanel, .jhtv-menu')) return;
+            if (event.target instanceof Element && event.target.closest('.jhtv-home-options, .jhtv-sortpanel, .jhtv-menu, .jhtv-views, .jhtv-tabs')) return;
             const scroller = scrollerFor(event.target);
             if (scroller.scrollTop > 0) return;
             ptr.scroller = scroller; ptr.startY = event.touches[0].clientY; ptr.startX = event.touches[0].clientX; ptr.pull = 0;

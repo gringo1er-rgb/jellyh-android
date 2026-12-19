@@ -1,8 +1,14 @@
-# JellyH Android 0.1.23
+# JellyH Android 0.1.24
 
 Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.17 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
 
-## 0.1.23 — lecture des séries corrigée
+## Nouveauté 0.1.24 — navigation par onglets
+
+- **Barre d’onglets en bas de l’écran** : **Accueil** (vos rangées, sans le menu des bibliothèques) et **Médiathèques** (grille de toutes les bibliothèques du compte, plus Favoris). Le bandeau du haut ne garde que le logo, la version et l’engrenage « Options de l’accueil ».
+- Le bouton système **retour** ferme d’abord le panneau Médiathèques, puis remonte la pile de pages comme avant.
+- Les médiathèques s’ouvrent désormais en pages de 48 titres (bundle TV 0.4.17) et la **lecture d’une série** démarre le bon épisode (endpoint `/Shows/NextUp`). Vérifié sur émulateur (smoke + gestes tactiles réels).
+
+## Nouveauté 0.1.23 — lecture des séries corrigée
 
 - **Bouton « Lecture » sur une fiche série** : la recherche du prochain épisode non vu passait par un paramètre `seriesId` que le serveur ignore silencieusement sur `/Items` — un contenu d'une autre médiathèque pouvait démarrer. Utilise désormais l'endpoint officiel `/Shows/NextUp` (épisode à reprendre calculé par le serveur), avec repli sur le premier épisode si tout est vu.
 - Bundle JellyH TV **0.4.17** (pagination des médiathèques, retour de fiche fidèle, loupe sous la rangée de menu). Mise à jour sans désinstallation (même clé de signature). Vérification : `sha256sum -c SHA256SUMS.txt`.

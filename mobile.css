@@ -5,7 +5,20 @@ body .jhtv .jhtv-sortopt { min-height:44px; touch-action:manipulation; }
 body .jhtv .jhtv-home-options { width:min(37em,94vw); max-height:88dvh; padding:14px; }
 body .jhtv .jhtv-home-toggle { gap:8px; padding:8px; }
 body .jhtv .jhtv-home-options .jhtv-actions { flex-wrap:wrap; }
-.jhtv-ptr { position:fixed; z-index:9; top:58px; left:50%; transform:translate(-50%,-46px); background:#12232e; border:1px solid #567281; color:#d5e0e5; border-radius:1.2em; padding:6px 16px; font-size:12px; white-space:nowrap; pointer-events:none; opacity:0; transition:transform 120ms ease-out, opacity 120ms ease-out; }
+.jhtv-ptr { position:fixed; z-index:15; top:58px; left:50%; transform:translate(-50%,-46px); background:#12232e; border:1px solid #567281; color:#d5e0e5; border-radius:1.2em; padding:6px 16px; font-size:12px; white-space:nowrap; pointer-events:none; opacity:0; transition:transform 120ms ease-out, opacity 120ms ease-out; }
+/* Onglets Findroid : barre basse Accueil / Médiathèques ; le menu du haut ne garde que logo et loupe. */
+.jhtv-tabs { position:fixed; z-index:14; left:0; right:0; bottom:0; display:none; background:#0d1a22; border-top:1px solid #ffffff24; padding-bottom:env(safe-area-inset-bottom); }
+body.jellyh-tabs .jhtv-tabs { display:flex; }
+.jhtv-tabs button { flex:1; min-height:54px; background:none; border:0; color:#93a9b4; font:600 13px/1.2 system-ui,sans-serif; letter-spacing:.02em; touch-action:manipulation; }
+.jhtv-tabs button[aria-current='page'] { color:#fff; box-shadow:inset 0 3px 0 #00a4dc; }
+.jhtv-views { position:fixed; z-index:13; inset:58px 0 calc(54px + env(safe-area-inset-bottom)); overflow:auto; background:#12232e; padding:16px; }
+.jhtv-views[hidden] { display:none; }
+.jhtv-views-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.jhtv-views-grid button { min-height:72px; border-radius:12px; border:1px solid #ffffff2a; background:#1b303c; color:#e6eef2; font:600 1.05rem/1.2 system-ui,sans-serif; padding:10px; touch-action:manipulation; }
+body.jellyh-tabs .jhtv-menu .jhtv-link:not([aria-haspopup]) { display:none; }
+body.jellyh-tabs .jhtv-menu .jhtv-link[aria-haspopup] { font-size:0; min-width:44px; text-align:center; }
+body.jellyh-tabs .jhtv-menu .jhtv-link[aria-haspopup]::after { content:'\2699'; font-size:22px; }
+body.jellyh-tabs .jhtv .jhtv-content { inset:58px 0 calc(54px + env(safe-area-inset-bottom)); }
 body .jhtv .jhtv-menu { touch-action:pan-y; overscroll-behavior:contain; }
 @media (max-width: 700px), (max-height: 480px) {
     body .jhtv .jhtv-menu {
