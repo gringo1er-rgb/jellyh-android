@@ -91,6 +91,7 @@ public final class DownloadsBridge {
 
     @JavascriptInterface public void start(String id, String name, String url, String token) {
         if (id == null || id.isEmpty()) return;
+        if (url != null) url = url.trim().replace(" ", "%20");
         if (url == null || !url.startsWith("http")) {
             JSONObject bad;
             synchronized (items) {
@@ -184,8 +185,14 @@ public final class DownloadsBridge {
             OutputStream out;
             String target;
             if (tree != null) {
-                Uri doc = DocumentsContract.createDocument(activity.getContentResolver(), Uri.parse(tree), ctype, safe + ext);
-                if (doc == null) throw new IOException("création refusée par le dossier");
+                Uri doc = null;
+                String docErr = null;
+                for (String mime : new String[] { ctype, "application/octet-stream", "video/*" }) {
+                    if (mime == null || mime.isEmpty()) continue;
+                    try { doc = DocumentsContract.createDocument(activity.getContentResolver(), Uri.parse(tree), mime, safe + ext); if (doc != null) break; }
+                    catch (Exception e) { docErr = e.getClass().getSimpleName() + ": " + e.getMessage(); }
+                }
+                if (doc == null) throw new IOException("dossier refusé par l'explorateur" + (docErr == null ? "" : " (" + docErr + ")"));
                 out = activity.getContentResolver().openOutputStream(doc);
                 target = doc.toString();
             } else {
@@ -218,7 +225,9 @@ public final class DownloadsBridge {
             setState(id, "error", 0, null, "URL invalide (" + safeUrl(url) + ")");
         } catch (Exception e) {
             String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getClass().getSimpleName() + ": " + e.getMessage();
-            setState(id, "error", 0, null, m);
+            StackTraceElement[] st = e.getStackTrace();
+            if (st.length > 0) m += " @" + st[0].getFileName() + ":" + st[0].getLineNumber();
+            setState(id, "error", 0, null, m + " [" + safeUrl(url) + "]");
         } finally {
             cancelled.remove(id);
         }
