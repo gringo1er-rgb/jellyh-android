@@ -185,14 +185,20 @@ public final class DownloadsBridge {
             OutputStream out;
             String target;
             if (tree != null) {
+                Uri treeUri = Uri.parse(tree);
+                Uri parent = treeUri;
+                try {
+                    // La forme canonique attendue par la plupart des fournisseurs : l'URI « document » racine de l'arbre.
+                    parent = DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri));
+                } catch (Exception e) { parent = treeUri; }
                 Uri doc = null;
                 String docErr = null;
                 for (String mime : new String[] { ctype, "application/octet-stream", "video/*" }) {
                     if (mime == null || mime.isEmpty()) continue;
-                    try { doc = DocumentsContract.createDocument(activity.getContentResolver(), Uri.parse(tree), mime, safe + ext); if (doc != null) break; }
+                    try { doc = DocumentsContract.createDocument(activity.getContentResolver(), parent, mime, safe + ext); if (doc != null) break; }
                     catch (Exception e) { docErr = e.getClass().getSimpleName() + ": " + e.getMessage(); }
                 }
-                if (doc == null) throw new IOException("dossier refusé par l'explorateur" + (docErr == null ? "" : " (" + docErr + ")"));
+                if (doc == null) throw new IOException("dossier refusé par l'explorateur" + (docErr == null ? "" : " (" + docErr + ")") + " — choisis-en un autre avec « Changer… »");
                 out = activity.getContentResolver().openOutputStream(doc);
                 target = doc.toString();
             } else {
