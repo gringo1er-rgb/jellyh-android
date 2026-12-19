@@ -1,3 +1,8 @@
+## Nouveauté 0.1.26 — recherche au clavier physique
+
+- La page **Rechercher** accepte le clavier réel (téléphones à clavier physique/Bluetooth, tablette + clavier) : frappe directe, lancement après une courte pause, retour arrière, sortie Échap. Le clavier virtuel reste la voie principale à la télécommande comme au doigt.
+- Bundle JellyH TV **0.4.19**.
+
 ## Nouveauté 0.1.25 — tuiles illustrées et titres supprimés tolérés
 
 - **Tuiles des Médiathèques illustrées** : chaque bibliothèque affiche son image de couverture (avec voile dégradé pour garder le nom lisible) ; Favoris garde un fond neutre.
@@ -6,7 +11,7 @@
 
 # JellyH Android 0.1.24
 
-Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.18 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.19 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
 
 ## Nouveauté 0.1.24 — navigation par onglets
 
