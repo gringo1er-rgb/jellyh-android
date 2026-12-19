@@ -89,7 +89,7 @@ public final class DownloadsBridge {
         });
     }
 
-    @JavascriptInterface public void start(String id, String name, String url) {
+    @JavascriptInterface public void start(String id, String name, String url, String token) {
         if (id == null || id.isEmpty() || url == null || !url.startsWith("http")) return;
         JSONObject entry;
         synchronized (items) {
@@ -107,7 +107,8 @@ public final class DownloadsBridge {
         cancelled.remove(id);
         final String fname = entry.optString("name", "telechargement");
         final String furl = url;
-        pool.execute(() -> download(id, fname, furl));
+        final String ftok = token == null ? "" : token;
+        pool.execute(() -> download(id, fname, furl, ftok));
     }
 
     @JavascriptInterface public void cancel(String id) {
@@ -147,13 +148,17 @@ public final class DownloadsBridge {
 
     // ---- téléchargement ----
 
-    private void download(String id, String name, String url) {
+    private void download(String id, String name, String url, String token) {
         long total = -1;
         try {
             HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(30000);
             conn.setInstanceFollowRedirects(true);
+            // Jellyfin ≥ 10.9 ignore l'api_key en query : seule l'en-tête MediaBrowser authentifie la requête.
+            if (token != null && !token.isEmpty()) {
+                conn.setRequestProperty("Authorization", "MediaBrowser Client=\"JellyH Android\", Device=\"Android\", DeviceId=\"jellyh\", Token=\"" + token + "\"");
+            }
             int code = conn.getResponseCode();
             if (code < 200 || code >= 400) throw new IOException("HTTP " + code);
             total = conn.getContentLength();

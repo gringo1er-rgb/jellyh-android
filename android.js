@@ -89,7 +89,7 @@ localStorage.setItem('layout','mobile-legacy');
         const dlOn = () => dlBridge() && dlPolicy;
         window.JELLYH_DL = {
             can: item => dlOn() && !!item && ['Movie', 'Episode'].includes(item.Type),
-            start: item => { try { window.JellyHDownloads.start(item.Id, item.Name, window.ApiClient.getItemDownloadUrl(item.Id)); } catch (e) { /* pont indisponible */ } }
+            start: item => { try { window.JellyHDownloads.start(item.Id, item.Name, window.ApiClient.getItemDownloadUrl(item.Id), window.ApiClient.accessToken()); } catch (e) { /* pont indisponible */ } }
         };
         const renderDl = () => {
             if (!dlBridge() || !dlPanel) return;
@@ -116,7 +116,7 @@ localStorage.setItem('layout','mobile-legacy');
                     bar.append(fill); info.append(bar);
                 }
                 const acts = document.createElement('div'); acts.className = 'jhtv-dl-acts';
-                if (d.state === 'error') { const re = document.createElement('button'); re.type = 'button'; re.textContent = 'Reprendre'; re.onclick = () => window.JellyHDownloads.start(d.id, d.name, d.url || ''); acts.append(re); }
+                if (d.state === 'error') { const re = document.createElement('button'); re.type = 'button'; re.textContent = 'Reprendre'; re.onclick = () => window.JellyHDownloads.start(d.id, d.name, d.url || '', window.ApiClient.accessToken()); acts.append(re); }
                 const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Supprimer'; del.onclick = () => window.JellyHDownloads.remove(d.id);
                 acts.append(del);
                 row.append(info, acts);

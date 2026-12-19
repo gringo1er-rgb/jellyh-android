@@ -67,7 +67,7 @@ const fs = require('node:fs');
             const limit = Number((q.match(/limit=(\d+)/)||[0,60])[1]);
             data = { Items: libItems.slice(start, start+limit), TotalRecordCount: libItems.length };
         }
-        else if (p.endsWith('/download')) { const body=Buffer.alloc(64*1024,7); res.writeHead(200,{'Content-Type':'video/mp4','Content-Length':String(body.length)}); return res.end(body); }
+        else if (p.endsWith('/download')) { const auth=req.headers['authorization']||''; if (!/^MediaBrowser /.test(auth) || !/Token="FIXTURE_ONLY"/.test(auth)) { res.writeHead(401); return res.end('{}'); } const body=Buffer.alloc(64*1024,7); res.writeHead(200,{'Content-Type':'video/mp4','Content-Length':String(body.length)}); return res.end(body); }
         else if (p.endsWith('/playbackinfo')) data={MediaSources:[source],PlaySessionId:'fixture-playback'};
         else if (p.endsWith('/thememedia')) data={ThemeSongsResult:{OwnerId:item.Id,Items:[]},ThemeVideosResult:{OwnerId:item.Id,Items:[]},SoundtrackSongsResult:{OwnerId:item.Id,Items:[]}};
         else if (p.endsWith('/system/endpoint')) data={IsLocal:true,IsInNetwork:true};
