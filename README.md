@@ -1,6 +1,12 @@
+## Nouveauté 0.1.25 — tuiles illustrées et titres supprimés tolérés
+
+- **Tuiles des Médiathèques illustrées** : chaque bibliothèque affiche son image de couverture (avec voile dégradé pour garder le nom lisible) ; Favoris garde un fond neutre.
+- **Clic sur un titre supprimé** (effacé du serveur mais encore proposé par l’accueil) : au lieu d’un écran blanc en apparence figé, la fiche affiche « **Titre indisponible** » avec un bouton Retour actif.
+- Bundle JellyH TV **0.4.18**.
+
 # JellyH Android 0.1.24
 
-Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.17 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.18 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
 
 ## Nouveauté 0.1.24 — navigation par onglets
 
