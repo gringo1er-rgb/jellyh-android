@@ -36,6 +36,7 @@ public final class JellyHActivity extends Activity {
 
     private FrameLayout root;
     private WebView web;
+    private DownloadsBridge downloads;
     private View video;
     private WebChromeClient.CustomViewCallback videoEnd;
     private boolean backPending;
@@ -57,6 +58,8 @@ public final class JellyHActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        downloads = new DownloadsBridge(this, web);
+        web.addJavascriptInterface(downloads, "JellyHDownloads");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return request.isForMainFrame() && !isApp(request.getUrl());
@@ -142,6 +145,11 @@ public final class JellyHActivity extends Activity {
             else if ("\"content\"".equals(action)) web.loadUrl(HOME + "#/home");
             else if ("\"history\"".equals(action)) moveTaskToBack(true);
         });
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        downloads.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); web.saveState(state); }

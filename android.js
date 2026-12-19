@@ -72,7 +72,53 @@ localStorage.setItem('layout','mobile-legacy');
     // Onglets mobiles : Accueil / Médiathèques en barre basse. Mobile uniquement —
     // le bundle TV reste intact ; les bibliothèques proviennent du menu déjà construit.
     (() => {
-        let tabsBar = null, viewsPanel = null, menuRef = null;
+        let tabsBar = null, viewsPanel = null, dlPanel = null, menuRef = null;
+        const dlBridge = () => typeof window.JellyHDownloads !== 'undefined';
+        let dlPolicy = false;
+        const refreshDl = () => {
+            if (!dlBridge() || !window.ApiClient || !window.ApiClient.getUser) return Promise.resolve(false);
+            return window.ApiClient.getUser(window.ApiClient.getCurrentUserId())
+                .then(u => { const on = !!(u && u.Policy && u.Policy.EnableContentDownload); const changed = on !== dlPolicy; dlPolicy = on; return changed; })
+                .catch(() => false);
+        };
+        const dlOn = () => dlBridge() && dlPolicy;
+        window.JELLYH_DL = {
+            can: item => dlOn() && !!item && ['Movie', 'Episode'].includes(item.Type),
+            start: item => { try { window.JellyHDownloads.start(item.Id, item.Name, window.ApiClient.getItemDownloadUrl(item.Id)); } catch (e) { /* pont indisponible */ } }
+        };
+        const renderDl = () => {
+            if (!dlBridge() || !dlPanel) return;
+            let list = [];
+            try { list = JSON.parse(window.JellyHDownloads.list()); } catch (e) { return; }
+            dlPanel.replaceChildren();
+            const head = document.createElement('div'); head.className = 'jhtv-dl-head';
+            const folder = document.createElement('span'); folder.textContent = 'Dossier : ' + window.JellyHDownloads.folder();
+            const pick = document.createElement('button'); pick.type = 'button'; pick.textContent = 'Changer…';
+            pick.onclick = () => window.JellyHDownloads.pickFolder();
+            head.append(folder, pick);
+            dlPanel.append(head);
+            if (!list.length) { dlPanel.append(document.createElement('div')).className = 'jhtv-dl-empty'; dlPanel.lastChild.textContent = 'Aucun téléchargement pour le moment.'; return; }
+            for (const d of list) {
+                const row = document.createElement('div'); row.className = 'jhtv-dl-row';
+                const info = document.createElement('div'); info.className = 'jhtv-dl-info';
+                const nm = document.createElement('div'); nm.className = 'jhtv-dl-name'; nm.textContent = d.name;
+                const st = document.createElement('div'); st.className = 'jhtv-dl-state';
+                st.textContent = d.state === 'done' ? 'Terminé' : d.state === 'downloading' ? (d.progress > 0 ? d.progress + ' %' : 'En cours…') : 'Erreur : ' + (d.error || 'inconnue');
+                info.append(nm, st);
+                if (d.state === 'downloading') {
+                    const bar = document.createElement('div'); bar.className = 'jhtv-dl-bar';
+                    const fill = document.createElement('i'); fill.style.width = (d.progress || 0) + '%';
+                    bar.append(fill); info.append(bar);
+                }
+                const acts = document.createElement('div'); acts.className = 'jhtv-dl-acts';
+                if (d.state === 'error') { const re = document.createElement('button'); re.type = 'button'; re.textContent = 'Reprendre'; re.onclick = () => window.JellyHDownloads.start(d.id, d.name, d.url || ''); acts.append(re); }
+                const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Supprimer'; del.onclick = () => window.JellyHDownloads.remove(d.id);
+                acts.append(del);
+                row.append(info, acts);
+                dlPanel.append(row);
+            }
+        };
+        window.jellyhDlEvent = () => { if (dlPanel && !dlPanel.hidden) renderDl(); };
         const build = () => {
             tabsBar = document.createElement('nav');
             tabsBar.className = 'jhtv-tabs';
@@ -82,17 +128,23 @@ localStorage.setItem('layout','mobile-legacy');
             viewsPanel.hidden = true;
             viewsPanel.setAttribute('role', 'dialog');
             viewsPanel.setAttribute('aria-label', 'Médiathèques');
-            document.body.append(viewsPanel, tabsBar);
+            dlPanel = document.createElement('div');
+            dlPanel.className = 'jhtv-dl';
+            dlPanel.hidden = true;
+            dlPanel.setAttribute('role', 'dialog');
+            dlPanel.setAttribute('aria-label', 'Téléchargements');
+            document.body.append(viewsPanel, dlPanel, tabsBar);
         };
         const markActive = () => {
             if (!tabsBar) return;
             const active = menuRef?.querySelector('.jhtv-link[aria-current]')?.textContent.trim();
             const route = location.hash.replace(/^#!?/, '').split('?')[0].replace(/^\//, '');
             const isLibRoute = /^(movies|tv|list|livetv|music|musicvideos|photos|books)/.test(route);
-            const libActive = (viewsPanel && !viewsPanel.hidden) || isLibRoute || (active && active !== 'Accueil' && active !== 'Rechercher');
-            const homeActive = !libActive && (route === 'home' || route === '' || active === 'Accueil');
+            const dlActive = !!(dlPanel && !dlPanel.hidden);
+            const libActive = !dlActive && ((viewsPanel && !viewsPanel.hidden) || isLibRoute || (active && active !== 'Accueil' && active !== 'Rechercher'));
+            const homeActive = !libActive && !dlActive && (route === 'home' || route === '' || active === 'Accueil');
             [...tabsBar.children].forEach((b, i) => {
-                const on = (i === 0 && homeActive) || (i === 1 && libActive);
+                const on = (i === 0 && homeActive) || (i === 1 && libActive) || (i === 2 && dlActive);
                 if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
             });
         };
@@ -105,6 +157,7 @@ localStorage.setItem('layout','mobile-legacy');
             if (!tabsBar) build();
             if (menuRef !== menu) {
                 menuRef = menu;
+                refreshDl().then(changed => { if (changed) { menuRef = null; sync(); } });
                 const buttons = [...menu.querySelectorAll('.jhtv-link')];
                 const named = n => buttons.find(b => b.textContent.trim() === n);
                 const homeBtn = named('Accueil'), favBtn = named('Favoris');
@@ -115,8 +168,9 @@ localStorage.setItem('layout','mobile-legacy');
                     tabsBar.append(b);
                 };
                 tabsBar.replaceChildren();
-                mk('Accueil', () => { viewsPanel.hidden = true; homeBtn?.click(); markActive(); });
-                mk('Médiathèques', () => { viewsPanel.hidden = !viewsPanel.hidden; markActive(); });
+                mk('Accueil', () => { viewsPanel.hidden = true; if (dlPanel) dlPanel.hidden = true; homeBtn?.click(); markActive(); });
+                mk('Médiathèques', () => { viewsPanel.hidden = !viewsPanel.hidden; if (!viewsPanel.hidden && dlPanel) dlPanel.hidden = true; markActive(); });
+                if (dlOn()) mk('Téléchargements', () => { dlPanel.hidden = !dlPanel.hidden; if (!dlPanel.hidden) viewsPanel.hidden = true; if (!dlPanel.hidden) renderDl(); markActive(); });
                 const grid = document.createElement('div');
                 grid.className = 'jhtv-views-grid';
                 const viewsData = window.JELLYH_VIEWS || [];
@@ -155,8 +209,11 @@ localStorage.setItem('layout','mobile-legacy');
         new MutationObserver(() => sync()).observe(document.documentElement, {childList: true, subtree: true});
         window.addEventListener('hashchange', () => setTimeout(sync, 0));
         window.jellyhTabsClose = () => {
-            if (viewsPanel && !viewsPanel.hidden) { viewsPanel.hidden = true; markActive(); return true; }
-            return false;
+            let closed = false;
+            if (viewsPanel && !viewsPanel.hidden) { viewsPanel.hidden = true; closed = true; }
+            if (dlPanel && !dlPanel.hidden) { dlPanel.hidden = true; closed = true; }
+            if (closed) markActive();
+            return closed;
         };
         sync();
     })();

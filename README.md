@@ -1,3 +1,10 @@
+## Nouveauté 0.1.27 — onglet Téléchargements
+
+- **Troisième onglet « Téléchargements »**, visible **uniquement si le compte est autorisé au téléchargement** sur le serveur Jellyfin (option « Télécharger » du profil). Les films et épisodes proposent alors un bouton « Télécharger » sur leur fiche ; la progression, l'état et la reprise en cas d'erreur se suivent dans l'onglet.
+- **Dossier de destination paramétrable** : par défaut `Android/data/app.jellyh.android/files/Download/JellyH`, bouton « Changer… » pour choisir n'importe quel dossier (carte SD comprise) via l'explorateur Android ; le choix est mémorisé.
+- Les fichiers téléchargés restent sur l'appareil et sont utilisables hors connexion (lecteur vidéo du système ou de l'app) ; la suppression se fait depuis l'onglet.
+- Bundle JellyH TV **0.4.20**.
+
 ## Nouveauté 0.1.26 — recherche au clavier physique
 
 - La page **Rechercher** accepte le clavier réel (téléphones à clavier physique/Bluetooth, tablette + clavier) : frappe directe, lancement après une courte pause, retour arrière, sortie Échap. Le clavier virtuel reste la voie principale à la télécommande comme au doigt.
@@ -11,7 +18,7 @@
 
 # JellyH Android 0.1.24
 
-Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.19 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.20 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
 
 ## Nouveauté 0.1.24 — navigation par onglets
 

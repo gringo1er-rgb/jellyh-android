@@ -18,7 +18,7 @@ const fs = require('node:fs');
     const season = { Id:'season-1', Type:'Season', MediaType:'Video', ServerId:sid, Name:'Saison 1', SeriesName:'Ma série', ParentId:series.Id, IndexNumber:1, ImageTags:{Primary:'sea'}, UserData:{IsPlayed:false,PlaybackPositionTicks:0,UnplayedItemCount:1} };
     const episode = { Id:'ep-1', Type:'Episode', MediaType:'Video', ServerId:sid, Name:'Épisode pilote', SeriesName:'Ma série', SeasonName:'Saison 1', SeriesId:series.Id, ParentId:season.Id, ParentIndexNumber:1, IndexNumber:1, Overview:'Résumé de l’épisode.', ImageTags:{Primary:'ep'}, RunTimeTicks:1800000000, UserData:{Played:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
 
-    const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
+    const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true,EnableContentDownload:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
     const libItems = Array.from({length:60},(_,i)=>({ Id:`lib-item-${i+1}`, Type:'Movie', MediaType:'Video', ServerId:sid, Name:`Titre ${String(i+1).padStart(2,'0')}`, ImageTags:{Primary:'p'}, UserData:{PlaybackPositionTicks:0} }));
     const libQueries = [];
     const film = process.env.JELLYH_TEST_MP4 ? fs.readFileSync(process.env.JELLYH_TEST_MP4) : null;
@@ -67,6 +67,7 @@ const fs = require('node:fs');
             const limit = Number((q.match(/limit=(\d+)/)||[0,60])[1]);
             data = { Items: libItems.slice(start, start+limit), TotalRecordCount: libItems.length };
         }
+        else if (p.endsWith('/download')) { const body=Buffer.alloc(64*1024,7); res.writeHead(200,{'Content-Type':'video/mp4','Content-Length':String(body.length)}); return res.end(body); }
         else if (p.endsWith('/playbackinfo')) data={MediaSources:[source],PlaySessionId:'fixture-playback'};
         else if (p.endsWith('/thememedia')) data={ThemeSongsResult:{OwnerId:item.Id,Items:[]},ThemeVideosResult:{OwnerId:item.Id,Items:[]},SoundtrackSongsResult:{OwnerId:item.Id,Items:[]}};
         else if (p.endsWith('/system/endpoint')) data={IsLocal:true,IsInNetwork:true};
@@ -124,7 +125,7 @@ const fs = require('node:fs');
         await page.locator('.jhtv-home-solid .jhtv-shelf').waitFor();
         // Onglets mobiles : barre basse, panneau Médiathèques, navigation vers une bibliothèque.
         assert.ok(await page.evaluate(()=>document.body.classList.contains('jellyh-tabs')), 'classe jellyh-tabs absente');
-        assert.equal(await page.locator('.jhtv-tabs button').count(), 2);
+                        assert.equal(await page.locator('.jhtv-tabs button').count(), 3);
         assert.equal(await page.locator('.jhtv-menu .jhtv-link:not([aria-haspopup])').evaluateAll(ns=>ns.filter(n=>n.getClientRects().length).length), 0, 'liens bibliothèques encore visibles dans le menu haut');
         assert.equal((await page.locator('.jhtv-tabs button[aria-current="page"]').textContent()).trim(), 'Accueil');
         if (process.env.JELLYH_SHOTS) await page.screenshot({path:process.env.JELLYH_SHOTS+'-home.png'});
@@ -161,6 +162,20 @@ const fs = require('node:fs');
             console.log('Android : lecture H.264 vérifiée sur l’émulateur.');
         }
         // Série → saisons → épisodes → fiche d’épisode (même code que la TV, validé au clavier comme la télécommande).
+        // Onglet Téléchargements : téléchargement direct d'un film autorisé, liste puis suppression.
+        await page.evaluate(()=>{window.__dlEv=[];const o=window.jellyhDlEvent;window.jellyhDlEvent=e=>{window.__dlEv.push(e);if(o)o(e);};});
+        const dlBtn = page.locator('.jhtv-details .jhtv-btn', {hasText:'Télécharger'});
+        await dlBtn.waitFor({timeout:8000});
+        await dlBtn.click();
+        await page.waitForFunction(()=>window.__dlEv.some(e=>e.type==='dl'&&e.state==='done'), null, {timeout:20000});
+        await page.locator('.jhtv-tabs button', {hasText:'Téléchargements'}).click();
+        await page.locator('.jhtv-dl-row', {hasText:item.Name}).waitFor({timeout:8000});
+        assert.ok(await page.locator('.jhtv-dl-head').textContent().then(t=>t.includes('Dossier')));
+        if (process.env.JELLYH_SHOTS) await page.screenshot({path:process.env.JELLYH_SHOTS+'-dl.png'});
+        await page.locator('.jhtv-dl-row button', {hasText:'Supprimer'}).first().click();
+        await page.waitForFunction(()=>!document.querySelector('.jhtv-dl-row'), null, {timeout:8000});
+        await page.locator('.jhtv-tabs button', {hasText:'Accueil'}).click();
+        await page.waitForFunction(()=>location.hash==='#/home');
         await page.goto('http://appassets.androidplatform.net/www/index.html#/home');
         const home2 = page.locator('.jhtv-home');
         await home2.locator('.jhtv-title').filter({hasText:'Film de validation'}).waitFor();

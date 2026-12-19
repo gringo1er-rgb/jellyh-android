@@ -18,6 +18,20 @@ body.jellyh-tabs .jhtv-tabs { display:flex; }
 .jhtv-viewtile-img { position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:cover; }
 .jhtv-views-grid button::after { content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(0deg,rgba(6,14,20,.88),rgba(6,14,20,.22) 60%,rgba(6,14,20,.35)); }
 .jhtv-viewtile-name { position:relative; z-index:2; text-shadow:0 2px 10px #000d; }
+.jhtv-dl { position:fixed; z-index:13; left:0; right:0; top:58px; bottom:calc(54px + env(safe-area-inset-bottom)); overflow:auto; background:#12232e; padding:14px; }
+.jhtv-dl[hidden] { display:none; }
+.jhtv-dl-head { display:flex; align-items:center; gap:10px; color:#c6d6de; font-size:.85rem; margin:0 0 12px; }
+.jhtv-dl-head span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.jhtv-dl-head button { flex:none; }
+.jhtv-dl-head button { min-height:40px; padding:6px 14px; border-radius:10px; border:1px solid #567281; background:#1b303c; color:#e6eef2; font:600 .85rem system-ui,sans-serif; }
+.jhtv-dl-empty { color:#93a9b4; padding:20px 4px; }
+.jhtv-dl-row { display:flex; align-items:center; gap:10px; border:1px solid #ffffff2a; border-radius:12px; background:#1b303c; padding:10px 12px; margin-bottom:10px; }
+.jhtv-dl-info { flex:1; min-width:0; }
+.jhtv-dl-name { color:#e6eef2; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.jhtv-dl-state { color:#9fb3bd; font-size:.78rem; margin-top:2px; }
+.jhtv-dl-bar { height:5px; border-radius:3px; background:#0d1a22; margin-top:6px; overflow:hidden; }
+.jhtv-dl-bar i { display:block; height:100%; background:#00a4dc; }
+.jhtv-dl-acts button { min-height:38px; padding:6px 10px; margin-left:6px; border-radius:9px; border:1px solid #567281; background:none; color:#cfe0e8; font:600 .8rem system-ui,sans-serif; }
 body.jellyh-tabs .jhtv-menu .jhtv-link:not([aria-haspopup]) { display:none; }
 body.jellyh-tabs .jhtv-menu .jhtv-link[aria-haspopup] { font-size:0; min-width:44px; text-align:center; }
 body.jellyh-tabs .jhtv-menu .jhtv-link[aria-haspopup]::after { content:'\2699'; font-size:22px; }
