@@ -13,6 +13,7 @@ const fs = require('node:fs');
         { Name:'Ben SansPhoto', Id:'person-2', Role:'Le vilain', Type:'Actor' },
         { Name:'Claude Cameraman', Id:'person-3', Type:'Director' }
     ] };
+    const ghost = { Id:'ghost', Type:'Movie', MediaType:'Video', ServerId:sid, Name:'Film supprime', ImageTags:{}, UserData:{Played:false} };
     const series = { Id:'series-1', Type:'Series', MediaType:'Video', ServerId:sid, Name:'Ma série', Overview:'Résumé série.', ImageTags:{Primary:'ps'}, BackdropImageTags:['hb'], RunTimeTicks:1200000000, UserData:{IsPlayed:false,PlaybackPositionTicks:0,UnplayedItemCount:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
     const season = { Id:'season-1', Type:'Season', MediaType:'Video', ServerId:sid, Name:'Saison 1', SeriesName:'Ma série', ParentId:series.Id, IndexNumber:1, ImageTags:{Primary:'sea'}, UserData:{IsPlayed:false,PlaybackPositionTicks:0,UnplayedItemCount:1} };
     const episode = { Id:'ep-1', Type:'Episode', MediaType:'Video', ServerId:sid, Name:'Épisode pilote', SeriesName:'Ma série', SeasonName:'Saison 1', SeriesId:series.Id, ParentId:season.Id, ParentIndexNumber:1, IndexNumber:1, Overview:'Résumé de l’épisode.', ImageTags:{Primary:'ep'}, RunTimeTicks:1800000000, UserData:{Played:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
@@ -50,7 +51,8 @@ const fs = require('node:fs');
         else if (p.endsWith('/users/public')) data=[];
         else if (p.endsWith('/users/authenticatebyname')) data={User:user,AccessToken:'FIXTURE_ONLY',ServerId:sid,SessionInfo:{Id:'fixture'}};
         else if (p.endsWith('/users/me') || p.endsWith(`/users/${uid}`)) data=user;
-        else if (p.endsWith('/items/latest')) data=[item, series];
+        else if (p.endsWith('/items/latest')) data=[item, series, ghost];
+        else if (p.endsWith('/items/ghost')) { res.writeHead(404,{'Content-Type':'application/json'}); return res.end('{}'); }
         else if (p.endsWith(`/items/${item.Id}`)) data=item;
         else if (p.endsWith('/items/series-1')) data=series;
         else if (p.endsWith('/items/season-1')) data=season;
@@ -69,7 +71,7 @@ const fs = require('node:fs');
         else if (p.endsWith('/thememedia')) data={ThemeSongsResult:{OwnerId:item.Id,Items:[]},ThemeVideosResult:{OwnerId:item.Id,Items:[]},SoundtrackSongsResult:{OwnerId:item.Id,Items:[]}};
         else if (p.endsWith('/system/endpoint')) data={IsLocal:true,IsInNetwork:true};
         else if (p.endsWith('/playback/bitratetest')) { res.writeHead(200,{'Content-Type':'application/octet-stream'}); return res.end(Buffer.alloc(1024*1024)); }
-        else if (p.endsWith('/views') || p.endsWith('/userviews')) data={Items:[{Id:'lib0',Name:'Films',CollectionType:'movies',Type:'CollectionView'},{Id:'lib1',Name:'Séries',CollectionType:'tvshows',Type:'CollectionView'}],TotalRecordCount:2};
+        else if (p.endsWith('/views') || p.endsWith('/userviews')) data={Items:[{Id:'lib0',Name:'Films',CollectionType:'movies',Type:'CollectionView',ImageTags:{Primary:'lv0'}},{Id:'lib1',Name:'Séries',CollectionType:'tvshows',Type:'CollectionView',ImageTags:{Primary:'lv1'}}],TotalRecordCount:2};
         else if (/\/(views|userviews|nextup|resume|items|similar|collections|intros)$/.test(p)) data={Items:[],TotalRecordCount:0};
         else if (p.includes('displaypreferences')) data={Id:'usersettings',CustomPrefs:{}};
         res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(data));
@@ -128,6 +130,7 @@ const fs = require('node:fs');
         if (process.env.JELLYH_SHOTS) await page.screenshot({path:process.env.JELLYH_SHOTS+'-home.png'});
         await page.locator('.jhtv-tabs button', {hasText:'Médiathèques'}).click();
         const views = page.locator('.jhtv-views-grid button');
+        assert.ok(await page.locator('.jhtv-viewtile-img').count() >= 2, 'tuiles de bibliothèques non illustrées');
         const gridTxt = await views.allTextContents(); assert.deepEqual(gridTxt.map(t=>t.trim()), ['Films','Séries','Favoris']);
         if (process.env.JELLYH_SHOTS) await page.screenshot({path:process.env.JELLYH_SHOTS+'-views.png'});
         await views.filter({hasText:'Films'}).first().click();
@@ -137,6 +140,10 @@ const fs = require('node:fs');
         await page.waitForFunction(()=>document.querySelector('.jhtv-tabs button[aria-current="page"]')?.textContent.trim()==='Médiathèques', null, {timeout:8000});
         await page.locator('.jhtv-tabs button', {hasText:'Accueil'}).click();
         await page.waitForFunction(()=>location.hash==='#/home');
+        await page.locator('.jhtv-home .jhtv-shelf:visible').first().waitFor({timeout:10000});
+        await home.getByRole('button',{name:'Ouvrir : Film supprime'}).first().click();
+        await page.locator('.jhtv-details .jhtv-title').filter({hasText:'Titre indisponible'}).waitFor();
+        await page.locator('.jhtv-details .jhtv-back').click();
         await page.locator('.jhtv-home .jhtv-shelf:visible').first().waitFor({timeout:10000});
         await home.getByRole('button',{name:`Ouvrir : ${item.Name}`}).first().click();
         await page.locator('.jhtv-details .jhtv-title').filter({hasText:item.Name}).waitFor();

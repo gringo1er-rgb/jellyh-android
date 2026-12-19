@@ -119,12 +119,34 @@ localStorage.setItem('layout','mobile-legacy');
                 mk('Médiathèques', () => { viewsPanel.hidden = !viewsPanel.hidden; markActive(); });
                 const grid = document.createElement('div');
                 grid.className = 'jhtv-views-grid';
-                for (const b of [...views, ...(favBtn ? [favBtn] : [])]) {
+                const viewsData = window.JELLYH_VIEWS || [];
+                const tile = (label, onClick, view) => {
                     const c = document.createElement('button');
-                    c.type = 'button'; c.textContent = b.textContent.trim();
-                    c.onclick = () => { viewsPanel.hidden = true; b.click(); };
+                    c.type = 'button'; c.className = 'jhtv-viewtile';
+                    let url = '';
+                    if (view && view.ImageTags && view.ImageTags.Primary && window.ApiClient) {
+                        try {
+                            const sa = window.ApiClient.serverAddress; const base = typeof sa === 'function' ? sa.call(window.ApiClient) : (sa || '');
+                            const tok = window.ApiClient.accessToken();
+                            if (base && tok) url = base + '/Items/' + view.Id + '/Images/Primary?tag=' + encodeURIComponent(view.ImageTags.Primary) + '&maxWidth=400&quality=90&api_key=' + encodeURIComponent(tok);
+                        } catch (e) { url = ''; }
+                    }
+                    if (url) {
+                        const img = document.createElement('img');
+                        img.src = url; img.alt = ''; img.loading = 'lazy'; img.className = 'jhtv-viewtile-img';
+                        c.append(img);
+                    }
+                    const name = document.createElement('span');
+                    name.className = 'jhtv-viewtile-name'; name.textContent = label;
+                    c.append(name);
+                    c.onclick = onClick;
                     grid.append(c);
+                };
+                for (const b of views) {
+                    const name = b.textContent.trim();
+                    tile(name, () => { viewsPanel.hidden = true; b.click(); }, viewsData.find(v => v.Name === name));
                 }
+                if (favBtn) tile(favBtn.textContent.trim(), () => { viewsPanel.hidden = true; favBtn.click(); }, null);
                 viewsPanel.replaceChildren(grid);
             }
             document.body.classList.add('jellyh-tabs');
