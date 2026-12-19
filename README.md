@@ -1,6 +1,14 @@
-# JellyH Android 0.1.21
+# JellyH Android 0.1.22
 
-Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.15 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+Première version téléphone/tablette, Android 8 ou ultérieur avec Android System WebView à jour. Utilise le client Web JellyH TV 0.4.16 embarqué dans une activité Android : accueil compact, rangées tactiles, fond anthracite optionnel, accès aux médiathèques et fiches, lecteur Jellyfin Web. Le serveur est à choisir à la première ouverture. Préférer HTTPS hors du réseau local. Aucun serveur ni identifiant n’est embarqué. Pas de Chromecast ni d’interface dédiée Android TV.
+
+## 0.1.22 — médiathèques paginées, plus réactives
+
+- Les médiathèques chargent les titres **par pages de 48** au lieu de tout charger d’un coup : ouverture plus rapide, mémoire maîtrisée, et accès à l’intégralité du catalogue (au-delà du millième titre) via les boutons « Page précédente / suivante ».
+- Une erreur réseau affiche un message et un bouton **Réessayer** au lieu d’une médiathèque vide ; un catalogue qui rétrécit se recale sur la dernière page valide.
+- Les changements de tri pendant un chargement ne se marchent plus mutuellement ; le retour depuis une fiche retrouve exactement l’affiche ouverte, même si une page arrivait en retard.
+- Sur petit écran, la **loupe descend sous la rangée de menu** : les gestes horizontaux qui démarrent près du bord droit ne déclenchent plus la recherche par erreur.
+- Bundle JellyH TV **0.4.16** (+ correctifs de focus). Mise à jour sans désinstallation (même clé de signature). Vérification : `sha256sum -c SHA256SUMS.txt`.
 
 ## 0.1.21 — loupe souris et sortie de recherche débloquée
 

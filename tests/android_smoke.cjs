@@ -18,6 +18,8 @@ const fs = require('node:fs');
     const episode = { Id:'ep-1', Type:'Episode', MediaType:'Video', ServerId:sid, Name:'Épisode pilote', SeriesName:'Ma série', SeasonName:'Saison 1', SeriesId:series.Id, ParentId:season.Id, ParentIndexNumber:1, IndexNumber:1, Overview:'Résumé de l’épisode.', ImageTags:{Primary:'ep'}, RunTimeTicks:1800000000, UserData:{Played:false,PlaybackPositionTicks:0}, People:[{ Name:'Ada Actrice', Id:'person-1', ItemId:'person-1', PrimaryImageTag:'face', Role:'L’héroïne', Type:'Actor' }] };
 
     const user = { Id:uid, Name:'Test JellyH', ServerId:sid, Policy:{IsAdministrator:false,EnableMediaPlayback:true}, Configuration:{GroupedFolders:[],LatestItemsExcludes:[],MyMediaExcludes:[]} };
+    const libItems = Array.from({length:60},(_,i)=>({ Id:`lib-item-${i+1}`, Type:'Movie', MediaType:'Video', ServerId:sid, Name:`Titre ${String(i+1).padStart(2,'0')}`, ImageTags:{Primary:'p'}, UserData:{PlaybackPositionTicks:0} }));
+    const libQueries = [];
     const film = process.env.JELLYH_TEST_MP4 ? fs.readFileSync(process.env.JELLYH_TEST_MP4) : null;
     const source = { Id:item.Id, Container:'mp4', Protocol:'File', Path:'/media/fixture.mp4', RequiredHttpHeaders:[], SupportsDirectPlay:true, SupportsDirectStream:true, SupportsTranscoding:false, RunTimeTicks:80000000, Bitrate:200000, DefaultAudioStreamIndex:1, MediaStreams:[{Index:0,Type:'Video',Codec:'h264',Width:320,Height:180,IsDefault:true},{Index:1,Type:'Audio',Codec:'aac',Channels:2,IsDefault:true}], MediaAttachments:[] };
     const requests = [];
@@ -57,6 +59,12 @@ const fs = require('node:fs');
         else if (req.method==='POST' && (p.endsWith('/library/refresh') || /\/items\/(lib0|series-1|season-1|ep-1|3295a2c3dd65402384d78f7c28bcbd01)\/refresh$/.test(p))) { scans.push(req.url.toLowerCase()); res.writeHead(204); return res.end(); }
         else if (p.endsWith('/items') && q.includes('parentid=series-1')) data={Items:[season],TotalRecordCount:1};
         else if (p.endsWith('/items') && q.includes('parentid=season-1')) data={Items:[episode],TotalRecordCount:1};
+        else if (p.endsWith('/items') && q.includes('parentid=lib0')) {
+            libQueries.push(q);
+            const start = Number((q.match(/startindex=(\d+)/)||[0,0])[1]);
+            const limit = Number((q.match(/limit=(\d+)/)||[0,60])[1]);
+            data = { Items: libItems.slice(start, start+limit), TotalRecordCount: libItems.length };
+        }
         else if (p.endsWith('/playbackinfo')) data={MediaSources:[source],PlaySessionId:'fixture-playback'};
         else if (p.endsWith('/thememedia')) data={ThemeSongsResult:{OwnerId:item.Id,Items:[]},ThemeVideosResult:{OwnerId:item.Id,Items:[]},SoundtrackSongsResult:{OwnerId:item.Id,Items:[]}};
         else if (p.endsWith('/system/endpoint')) data={IsLocal:true,IsInNetwork:true};
@@ -171,19 +179,21 @@ const fs = require('node:fs');
         assert.equal(await det.locator('.jhtv-btn-play:visible').innerText(), 'Lire');
         assert.ok(await det.locator('.jhtv-cast .jhtv-actor:visible').filter({hasText:'Ada Actrice'}).count());
         // Bascule lu/non lu à la télécommande : flèche droite depuis Lecture, puis Entrée sur le badge.
-        await det.locator('.jhtv-playstate:visible').evaluate(b=>{b.__clicks=0;b.addEventListener('click',()=>b.__clicks++);});
+        // Le badge est reconstruit après chaque bascule (relecture serveur) : on compte les clics en
+        // capture sur document.body, seul nœud stable, pour vérifier « un clic par appui ».
+        await page.evaluate(()=>{window.__psClicks=0;document.body.addEventListener('click',e=>{if(e.target.closest('.jhtv-playstate'))window.__psClicks++;},true);});
         // Bascule clavier (télécommande) : flèche droite depuis Lecture puis Entrée.
         await page.keyboard.press('ArrowRight');
         await page.keyboard.press('Enter');
         await det.locator('.jhtv-playstate:visible').filter({hasText:'Vu'}).waitFor();
         assert.ok(requests.some(r=>r[0]==='POST'&&r[1].endsWith('/playeditems/ep-1')), 'marquer vu n’a pas appelé le serveur');
-        assert.equal(await det.locator('.jhtv-playstate:visible').evaluate(b=>b.__clicks), 1, 'deux clics pour une touche Entrée');
+        assert.equal(await page.evaluate(()=>window.__psClicks), 1, 'deux clics pour une touche Entrée');
         // Seconde bascule au toucher (chemin mobile), le focus clavier étant repris par le conteneur de vues après rechargement.
         await page.waitForTimeout(450);
         await det.locator('.jhtv-playstate:visible').click();
         await det.locator('.jhtv-playstate:visible').filter({hasText:'Non vu'}).waitFor();
         assert.ok(requests.some(r=>r[0]==='DELETE'&&r[1].endsWith('/playeditems/ep-1')), 'marquer non vu n’a pas appelé le serveur');
-        assert.equal(await det.locator('.jhtv-playstate:visible').evaluate(b=>b.__clicks), 2, 'deux clics pour une touche Entrée');
+        assert.equal(await page.evaluate(()=>window.__psClicks), 2, 'deux clics pour un toucher');
         // Le badge doit refléter la valeur du serveur au rechargement.
         episode.UserData.Played = true;
         await page.reload({waitUntil:'domcontentloaded'});
@@ -211,10 +221,15 @@ const fs = require('node:fs');
         const t3b=Date.now();
         while (requests.filter(r=>r[1].endsWith('/items/series-1')).length < serFetches+2 && Date.now()-t3b < 40000) await new Promise(r=>setTimeout(r,250));
         await page.locator('.jhtv-details:visible .jhtv-card').filter({hasText:'Saison 1'}).waitFor();
+        // Le rechargement du geste précédent peut être encore en vol : attendre le calme réseau.
+        await new Promise(r=>setTimeout(r,1800));
         // Tirer sur une médiathèque doit scanner cette médiathèque uniquement.
         await page.goto('http://appassets.androidplatform.net/www/index.html#/movies?topParentId=lib0');
         await page.locator('.jhtv-library').waitFor();
+        await page.locator('.jhtv-library .jhtv-card').first().waitFor();
         const scansBefore2 = scans.length;
+        // Le tir part du haut de la grille : on remet le défilement à zéro, comme un doigt posé en haut.
+        await page.evaluate(()=>{ document.querySelector('.jhtv-library .jhtv-gridwrap').scrollTop = 0; });
         await page.evaluate(()=>{
             const wrap=document.querySelector('.jhtv-library .jhtv-gridwrap');
             const mk=(type,y)=>wrap.dispatchEvent(new TouchEvent(type,{
@@ -227,6 +242,23 @@ const fs = require('node:fs');
         while (!scans.slice(scansBefore2).some(s=>s.includes('/items/lib0/refresh')) && Date.now()-t4 < 40000) await new Promise(r=>setTimeout(r,250));
         const libScan = scans.slice(scansBefore2).find(s=>s.includes('/items/lib0/refresh')) || '';
         assert.ok(libScan.includes('metadatarefreshmode=default') && libScan.includes('recursive=true'), `le tiré sur la médiathèque n’a pas lancé le scan : ${libScan}`);
+        // Le geste déclenche un rechargement complet : attendre la fin du redémarrage avant les assertions.
+        { let last=requests.length, quiet=0; const t=Date.now(); while (quiet < 1500 && Date.now()-t < 30000) { await new Promise(r=>setTimeout(r,250)); if (requests.length===last) quiet+=250; else { quiet=0; last=requests.length; } } }
+        // Pagination (bundle TV 0.4.16) : pages de 48, boutons accessibles au doigt.
+        const lib = page.locator('.jhtv-library:visible');
+        const cards = lib.locator('.jhtv-grid .jhtv-card');
+        await cards.first().waitFor();
+        assert.ok(await lib.locator('.jhtv-gridwrap').evaluate(n => n.scrollTop < 2), 'la grille ne doit pas se défiler toute seule au chargement');
+        assert.equal(await cards.count(), 48, 'la première page doit contenir 48 cartes');
+        assert.match(await lib.locator('.jhtv-pagestatus').textContent(), /1–48 sur 60/);
+        assert.ok(libQueries.length && libQueries.every(x=>x.includes('limit=48')), `toutes les requêtes catalogue doivent demander 48 titres : ${libQueries.join(' | ')}`);
+        await lib.getByRole('button', { name:'Page suivante' }).click();
+        await cards.first().filter({ hasText:'Titre 49' }).waitFor();
+        assert.equal(await cards.count(), 12, 'la deuxième page doit contenir les 12 titres restants');
+        assert.equal(await lib.getByRole('button', { name:'Page suivante' }).isVisible(), false, 'pas de page suivante après la dernière');
+        await lib.getByRole('button', { name:'Page précédente' }).click();
+        await cards.first().filter({ hasText:'Titre 01' }).waitFor();
+        console.log('Android : médiathèque paginée (48 + 12, boutons de page, retour page 1) : OK');
         console.log('Android : tiré-à-rafrachir = scan serveur (nouveaux fichiers + modifications) accueil, médiathèque, série, épisode : OK');
     } catch(e) {
         if (page && !page.isClosed()) { try { console.error(page.url(), (await page.locator('body').innerText({timeout:1500})).slice(0,1000)); } catch {} }

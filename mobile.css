@@ -44,5 +44,8 @@ body .jhtv .jhtv-menu { touch-action:pan-y; overscroll-behavior:contain; }
     body .jhtv .jhtv-grid-episodes { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
     body .jhtv .jhtv-kbrow { gap:3px; }
     body .jhtv .jhtv-key { min-width:0; flex:1 1 0; min-height:36px; padding:2px; }
-    body .jhtv .jhtv-sortpanel { top:64px; z-index:4; }
+    body .jhtv .jhtv-sortpanel { top:64px; z-index:21; }
+    /* La rangée de menu occupe tout le haut de l'écran : la loupe descend sous le menu, sinon elle
+       avale les gestes horizontaux qui démarrent près du bord droit de la rangée. */
+    body .jhtv .jhtv-loupe { top:calc(58px + 1.2vh); }
 }

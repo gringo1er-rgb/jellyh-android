@@ -31,7 +31,7 @@ const { execFileSync } = require('node:child_process');
     });
     await new Promise((ok,fail)=>{api.once('error',fail);api.listen(0,lan,ok);});
     const base=`http://${lan}:${api.address().port}`;
-    const adb = args => execFileSync('/opt/android-sdk/platform-tools/adb',['-s','emulator-5564','shell',...args],{encoding:'utf8'});
+    const adb = args => execFileSync('/opt/android-sdk/platform-tools/adb',['-s',process.env.JELLYH_EMULATOR || 'emulator-5564','shell',...args],{encoding:'utf8'});
     let browser, page;
     try {
         browser=await chromium.connectOverCDP(process.env.JELLYH_CDP||'http://127.0.0.1:18805',{noDefaults:true});
