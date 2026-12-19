@@ -89,7 +89,15 @@ localStorage.setItem('layout','mobile-legacy');
         const dlOn = () => dlBridge() && dlPolicy;
         window.JELLYH_DL = {
             can: item => dlOn() && !!item && ['Movie', 'Episode'].includes(item.Type),
-            start: item => { try { window.JellyHDownloads.start(item.Id, item.Name, window.ApiClient.getItemDownloadUrl(item.Id), window.ApiClient.accessToken()); } catch (e) { /* pont indisponible */ } }
+            start: item => {
+                let url = '';
+                try { url = window.ApiClient.getItemDownloadUrl(item.Id); } catch (e) { url = ''; }
+                if (!/^http/.test(String(url))) {
+                    // Repli : reconstruction manuelle depuis l'adresse du serveur connecté.
+                    try { const sa = window.ApiClient.serverAddress; const base = (typeof sa === 'function' ? sa.call(window.ApiClient) : sa) || ''; url = base + '/Items/' + item.Id + '/Download'; } catch (e) { url = ''; }
+                }
+                try { window.JellyHDownloads.start(item.Id, item.Name, url, window.ApiClient.accessToken()); } catch (e) { /* pont indisponible */ }
+            }
         };
         const renderDl = () => {
             if (!dlBridge() || !dlPanel) return;

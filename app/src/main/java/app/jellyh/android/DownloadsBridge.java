@@ -90,7 +90,21 @@ public final class DownloadsBridge {
     }
 
     @JavascriptInterface public void start(String id, String name, String url, String token) {
-        if (id == null || id.isEmpty() || url == null || !url.startsWith("http")) return;
+        if (id == null || id.isEmpty()) return;
+        if (url == null || !url.startsWith("http")) {
+            JSONObject bad;
+            synchronized (items) {
+                bad = find(id);
+                if (bad == null) {
+                    bad = new JSONObject();
+                    try { bad.put("id", id).put("name", name == null || name.isEmpty() ? "Téléchargement" : name).put("url", "").put("progress", 0); items.put(bad); } catch (Exception e) { return; }
+                }
+                try { bad.put("state", "error").put("error", "URL de téléchargement non fournie par la page"); } catch (Exception e) { return; }
+                persist();
+            }
+            emitSimple("removed", null, null); // force un refresh de la liste côté page
+            return;
+        }
         JSONObject entry;
         synchronized (items) {
             entry = find(id);
@@ -200,11 +214,19 @@ public final class DownloadsBridge {
             if (tree == null) { /* fichier déjà au bon nom */ }
             setState(id, "done", 100, null, null);
             conn.disconnect();
+        } catch (java.net.MalformedURLException me) {
+            setState(id, "error", 0, null, "URL invalide (" + safeUrl(url) + ")");
         } catch (Exception e) {
-            setState(id, "error", 0, null, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            String m = e.getMessage() == null ? e.getClass().getSimpleName() : e.getClass().getSimpleName() + ": " + e.getMessage();
+            setState(id, "error", 0, null, m);
         } finally {
             cancelled.remove(id);
         }
+    }
+
+    private static String safeUrl(String url) {
+        int q = url.indexOf('?');
+        return q > 0 ? url.substring(0, q) : url;
     }
 
     private void setState(String id, String state, int progress, String target, String error) {
