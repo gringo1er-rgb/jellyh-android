@@ -69,7 +69,7 @@ localStorage.setItem('layout','mobile-legacy');
         return route && !/^\/(login|addserver|forgotpassword|wizard)/.test(route) ? 'content' : 'history';
     };
 
-    // Onglets façon Findroid : Accueil / Médiathèques en barre basse. Mobile uniquement —
+    // Onglets mobiles : Accueil / Médiathèques en barre basse. Mobile uniquement —
     // le bundle TV reste intact ; les bibliothèques proviennent du menu déjà construit.
     (() => {
         let tabsBar = null, viewsPanel = null, menuRef = null;

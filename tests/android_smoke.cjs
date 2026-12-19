@@ -120,7 +120,7 @@ const fs = require('node:fs');
         assert.equal(await home.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(36, 36, 36)');
         await page.reload();
         await page.locator('.jhtv-home-solid .jhtv-shelf').waitFor();
-        // Onglets Findroid : barre basse, panneau Médiathèques, navigation vers une bibliothèque.
+        // Onglets mobiles : barre basse, panneau Médiathèques, navigation vers une bibliothèque.
         assert.ok(await page.evaluate(()=>document.body.classList.contains('jellyh-tabs')), 'classe jellyh-tabs absente');
         assert.equal(await page.locator('.jhtv-tabs button').count(), 2);
         assert.equal(await page.locator('.jhtv-menu .jhtv-link:not([aria-haspopup])').evaluateAll(ns=>ns.filter(n=>n.getClientRects().length).length), 0, 'liens bibliothèques encore visibles dans le menu haut');
