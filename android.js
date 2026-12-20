@@ -199,13 +199,17 @@ localStorage.setItem('layout','mobile-legacy');
                         } catch (e) { url = ''; }
                     }
                     if (url) {
+                        // L'image de bibliothèque porte déjà son titre : pas de nom par-dessus.
                         const img = document.createElement('img');
-                        img.src = url; img.alt = ''; img.loading = 'lazy'; img.className = 'jhtv-viewtile-img';
+                        img.src = url; img.alt = label; img.loading = 'lazy'; img.className = 'jhtv-viewtile-img';
                         c.append(img);
+                        c.setAttribute('aria-label', label);
+                    } else {
+                        c.classList.add('jhtv-viewtile-plain');
+                        const name = document.createElement('span');
+                        name.className = 'jhtv-viewtile-name'; name.textContent = label;
+                        c.append(name);
                     }
-                    const name = document.createElement('span');
-                    name.className = 'jhtv-viewtile-name'; name.textContent = label;
-                    c.append(name);
                     c.onclick = onClick;
                     grid.append(c);
                 };

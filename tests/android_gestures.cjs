@@ -109,7 +109,7 @@ const { execFileSync } = require('node:child_process');
         }
         if (mode!=='scroll') {
             await page.evaluate(()=>{ [...document.querySelectorAll('.jhtv-tabs button')].find(b=>b.textContent==='Médiathèques').click(); });
-            const card = page.locator('.jhtv-views-grid button', {hasText:'Biblio lib0'});
+            const card = page.getByRole('button', {name:'Biblio lib0'});
             await card.waitFor();
             await card.click();
             await page.waitForURL(/[#/](movies|list|tv)\?/);
