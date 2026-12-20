@@ -53,7 +53,7 @@ localStorage.setItem('layout','mobile-legacy');
             visible('.tmla-mask')?.click();
             return 'handled';
         }
-        const dialog = visible('.jhtv-home-options, .jhtv-sortpanel');
+        const dialog = visible('.jhtv-home-options, .jhtv-sortpanel, .jhtv-info, .jhtv-confirm');
         if (dialog) {
             (dialog.querySelector(':focus') || dialog).dispatchEvent(new KeyboardEvent('keydown',{
                 key:'Escape',bubbles:true,cancelable:true
