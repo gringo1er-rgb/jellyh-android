@@ -1,3 +1,7 @@
+## Icône adaptative Android — 0.1.35
+
+L’icône du lanceur utilise un fond bleu nuit uni et le monogramme JellyH sans texte, centré pour rester entier sous les masques Android. Cette réédition ne change ni la version ni les données de l’application.
+
 ## Nouveauté 0.1.27 — onglet Téléchargements
 
 - **Troisième onglet « Téléchargements »**, visible **uniquement si le compte est autorisé au téléchargement** sur le serveur Jellyfin (option « Télécharger » du profil). Les films et épisodes proposent alors un bouton « Télécharger » sur leur fiche ; la progression, l'état et la reprise en cas d'erreur se suivent dans l'onglet.

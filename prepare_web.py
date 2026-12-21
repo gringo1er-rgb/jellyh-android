@@ -16,9 +16,6 @@ for name in ('branding.css', 'icon.png', 'LICENSE'):
     shutil.copyfile(source / name, assets / name)
 shutil.copyfile(source / 'web-source/LICENSE', assets / 'LICENSE-jellyfin-web')
 shutil.copyfile(root/'mobile.css', assets/'mobile.css')
-icon = main / 'res/drawable-nodpi/jellyh_brand.png'
-icon.parent.mkdir(parents=True, exist_ok=True)
-shutil.copyfile(source/'icon.png', icon)
 p = www/'index.html'
 html = p.read_text()
 for pattern, replacement in (
