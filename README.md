@@ -1,5 +1,11 @@
 ![JellyH Android v0.2.0 — Obsidian Pulse](docs/banner-v0.2.0.png)
 
+## Nouveauté 0.2.1 — Autorisation Connexion rapide (Quick Connect)
+
+- **Autoriser un client par Connexion rapide** : bouton « **Connexion rapide** » directement dans la barre supérieure vitrée pour saisir le code à 6 chiffres affiché sur un autre appareil (TV Samsung, navigateur, PC…) et l’autoriser en un clic (`POST /QuickConnect/Authorize`).
+- **Interface Obsidian Pulse** : modale vitrée centrée, champ code numérique dédié, sélection du compte à autoriser pour les administrateurs, avertissement explicite si la connexion rapide est désactivée côté serveur (`GET /QuickConnect/Enabled`), et fermeture au bouton Retour Android / Échap / appui extérieur.
+- Basée directement sur la **v0.2.0** (mise à jour sur place sans désinstallation).
+
 ## Nouveauté 0.2.0 — Refonte visuelle Obsidian Pulse
 
 - **Interface modernisée et harmonisée avec JellyH Music** : palette noire obsidienne (`#070911`), surfaces vitrées translucides (*glassmorphism*), dégradé signature cyan → indigo → violet (`#00D8F5` → `#5B7CFA` → `#8B5CF6`) sur le bouton **Lire**, les barres de progression et les accents actifs.

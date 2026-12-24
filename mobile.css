@@ -559,6 +559,9 @@ body.jellyh-tabs .jhtv-menu .jhtv-link[aria-haspopup]::after {
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+body.jellyh-tabs .jhtv-menu .jhtv-qc-trigger + .jhtv-link[aria-haspopup] {
+    margin-left: 0;
+}
 body.jellyh-tabs .jhtv .jhtv-content {
     inset: 60px 0 calc(64px + env(safe-area-inset-bottom));
 }
@@ -605,7 +608,224 @@ body .jhtv .jhtv-version {
     box-shadow: 0 8px 24px rgba(0, 216, 245, .24) !important;
 }
 
+/* Connexion rapide (Quick Connect) — harmonisé Obsidian Pulse */
+.jhtv-qc-trigger {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 216, 245, .36);
+    background: rgba(23, 29, 49, .86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--jh-cyan);
+    font: 600 12.5px/1 system-ui, -apple-system, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.jhtv-qc-trigger svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+}
+.jhtv-qc-trigger:active,
+.jhtv-qc-trigger:focus {
+    transform: scale(0.96);
+    background: rgba(0, 216, 245, .16);
+    border-color: var(--jh-cyan);
+    color: var(--jh-text);
+    outline: none;
+}
+.jhtv-qc-overlay,
+.jhtv-qc-overlay * {
+    box-sizing: border-box;
+}
+.jhtv-qc-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(3, 5, 12, .78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.jhtv-qc {
+    width: min(24rem, 100%);
+    max-height: 90dvh;
+    overflow: auto;
+    background: rgba(16, 20, 34, .96);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(0, 216, 245, .36);
+    border-radius: 22px;
+    padding: 20px;
+    color: var(--jh-text);
+    font-family: system-ui, -apple-system, sans-serif;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, .65);
+}
+.jhtv-qc-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 10px;
+}
+.jhtv-qc-head h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--jh-text);
+}
+.jhtv-qc-close {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--jh-border);
+    background: rgba(23, 29, 49, .86);
+    color: var(--jh-dim);
+    font: 600 15px/1 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.jhtv-qc-close:active {
+    transform: scale(0.94);
+    border-color: var(--jh-cyan);
+    color: var(--jh-text);
+}
+.jhtv-qc-desc {
+    margin: 0 0 14px;
+    font-size: .88rem;
+    line-height: 1.42;
+    color: var(--jh-dim);
+}
+.jhtv-qc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.jhtv-qc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.jhtv-qc-field label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--jh-dim);
+    letter-spacing: .02em;
+}
+.jhtv-qc-select,
+.jhtv-qc-input {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: var(--jh-obsidian);
+    color: var(--jh-text);
+    font-family: inherit;
+}
+.jhtv-qc-select {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: .95rem;
+}
+.jhtv-qc-input {
+    padding: 12px 14px;
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: .22em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.jhtv-qc-input:focus,
+.jhtv-qc-select:focus {
+    outline: none;
+    border-color: var(--jh-cyan);
+    box-shadow: 0 0 0 3px rgba(0, 216, 245, .20);
+}
+.jhtv-qc-status {
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: .86rem;
+    line-height: 1.38;
+}
+.jhtv-qc-status.is-ok {
+    background: rgba(16, 185, 129, .16);
+    border: 1px solid rgba(52, 211, 153, .45);
+    color: var(--jh-success);
+}
+.jhtv-qc-status.is-err {
+    background: rgba(248, 113, 113, .14);
+    border: 1px solid rgba(248, 113, 113, .45);
+    color: #fecaca;
+}
+.jhtv-qc-status.is-warn {
+    margin-bottom: 12px;
+    background: rgba(245, 158, 11, .16);
+    border: 1px solid rgba(251, 191, 36, .42);
+    color: #fde68a;
+}
+.jhtv-qc-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+}
+.jhtv-qc-btn {
+    min-height: 44px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(23, 29, 49, .86);
+    color: var(--jh-text);
+    font: 600 .92rem/1 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 120ms ease;
+}
+.jhtv-qc-btn:active {
+    transform: scale(0.97);
+}
+.jhtv-qc-submit {
+    background: var(--jh-gradient);
+    border: 0;
+    color: var(--jh-ink);
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0, 216, 245, .28);
+}
+.jhtv-qc-submit:disabled {
+    opacity: .6;
+}
+
 @media (max-width: 700px), (max-height: 480px) {
+    body .jhtv .jhtv-brand-header {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        flex: none;
+    }
+    body .jhtv .jhtv-qc-trigger {
+        margin-left: auto;
+        padding: 6px 11px;
+        font-size: 12px;
+    }
     body .jhtv .jhtv-menu {
         z-index: 2;
         inset: 0 0 auto;
