@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:allowBackup="false" android:enableOnBackInvokedCallback="true" android:label="JellyH" android:icon="@mipmap/jellyh_launcher" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="true">
-        <activity android:name=".JellyHActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true">
+    <application
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
+        android:label="JellyH"
+        android:icon="@mipmap/jellyh_launcher"
+        android:roundIcon="@mipmap/jellyh_launcher"
+        android:theme="@style/JellyHTheme"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".JellyHActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

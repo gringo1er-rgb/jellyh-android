@@ -7,6 +7,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -25,6 +27,8 @@ import java.util.Locale;
 import java.util.Map;
 
 public final class JellyHActivity extends Activity {
+    private static final int OBSIDIAN = Color.rgb(7, 9, 17);
+    private static final int NAV_BAR = Color.rgb(11, 15, 26);
     private static final String HOST = "appassets.androidplatform.net";
     // Virtual origin: all requests to this host are intercepted, never sent to the network.
     // HTTP origin allows HTTP Jellyfin video and artwork on a private LAN without mixed content.
@@ -43,12 +47,13 @@ public final class JellyHActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(11,17,24));
-        getWindow().setNavigationBarColor(Color.BLACK);
+        applySystemBars();
         root = new FrameLayout(this);
+        root.setBackgroundColor(OBSIDIAN);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(11,17,24));
-        root.addView(web, new FrameLayout.LayoutParams(-1,-1));
+        web.setBackgroundColor(OBSIDIAN);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -73,7 +78,7 @@ public final class JellyHActivity extends Activity {
                 for (String part : path.split("/")) if (part.equals("..") || part.equals(".")) return missing();
                 try {
                     String mime = mime(path);
-                    Map<String,String> headers = new HashMap<>();
+                    Map<String, String> headers = new HashMap<>();
                     headers.put("Content-Security-Policy", CSP);
                     headers.put("X-Content-Type-Options", "nosniff");
                     return new WebResourceResponse(mime, "UTF-8", 200, "OK", headers, getAssets().open("client" + path));
@@ -87,8 +92,8 @@ public final class JellyHActivity extends Activity {
                 video = view;
                 videoEnd = callback;
                 web.setVisibility(View.GONE);
-                root.addView(view,new FrameLayout.LayoutParams(-1,-1));
-                getWindow().getDecorView().setSystemUiVisibility(5894);
+                root.addView(view, new FrameLayout.LayoutParams(-1, -1));
+                setFullscreen(true);
             }
             @Override public void onHideCustomView() { closeVideo(); }
         });
@@ -96,6 +101,29 @@ public final class JellyHActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::navigateBack);
         }
         if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applySystemBars() {
+        getWindow().setStatusBarColor(OBSIDIAN);
+        getWindow().setNavigationBarColor(NAV_BAR);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void setFullscreen(boolean enable) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController ctrl = getWindow().getInsetsController();
+            if (ctrl != null) {
+                if (enable) {
+                    ctrl.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                    ctrl.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                } else {
+                    ctrl.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                }
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(enable ? 5894 : 0);
+        }
     }
 
     private static boolean isApp(Uri url) {
@@ -125,10 +153,10 @@ public final class JellyHActivity extends Activity {
         root.removeView(video);
         video = null;
         web.setVisibility(View.VISIBLE);
-        getWindow().getDecorView().setSystemUiVisibility(0);
+        setFullscreen(false);
         WebChromeClient.CustomViewCallback callback = videoEnd;
         videoEnd = null;
-        callback.onCustomViewHidden();
+        if (callback != null) callback.onCustomViewHidden();
     }
 
     @Override public void onBackPressed() { navigateBack(); }

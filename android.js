@@ -69,8 +69,13 @@ localStorage.setItem('layout','mobile-legacy');
         return route && !/^\/(login|addserver|forgotpassword|wizard)/.test(route) ? 'content' : 'history';
     };
 
-    // Onglets mobiles : Accueil / Médiathèques en barre basse. Mobile uniquement —
-    // le bundle TV reste intact ; les bibliothèques proviennent du menu déjà construit.
+    const TAB_ICONS = {
+        home: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10.7 2.8a2 2 0 0 1 2.6 0l7.5 6.4A1.5 1.5 0 0 1 19.8 11.8H19v7.7a1.5 1.5 0 0 1-1.5 1.5H14v-5.5a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1V21H6.5A1.5 1.5 0 0 1 5 19.5v-7.7h-.8a1.5 1.5 0 0 1-1-2.6l7.5-6.4Z"/></svg>',
+        views: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm6.2 3.1a.8.8 0 0 0-1.2.69v4.42a.8.8 0 0 0 1.2.69l3.82-2.21a.8.8 0 0 0 0-1.38L10.2 9.1Z"/></svg>',
+        dl: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 9.59 1.88-1.88a1 1 0 1 1 1.41 1.41l-3.58 3.59a1 1 0 0 1-1.42 0l-3.58-3.59a1 1 0 0 1 1.41-1.41L11 11.59V7a1 1 0 0 1 2 0v4.59ZM8 16h8a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2Z"/></svg>'
+    };
+
+    // Onglets mobiles : Accueil / Médiathèques / Téléchargements en barre basse.
     (() => {
         let tabsBar = null, viewsPanel = null, dlPanel = null, menuRef = null;
         const dlBridge = () => typeof window.JellyHDownloads !== 'undefined';
@@ -78,7 +83,6 @@ localStorage.setItem('layout','mobile-legacy');
         const refreshDl = () => {
             if (!dlBridge() || !window.ApiClient) return Promise.resolve(false);
             const api = window.ApiClient;
-            // Le champ officiel de la politique Jellyfin est EnableContentDownloading ; l'ancien nom reste toléré.
             const read = u => { const p = u && u.Policy; return !!(p && (p.EnableContentDownloading || p.EnableContentDownload)); };
             const probe = api.getCurrentUser ? api.getCurrentUser() : api.getUser(api.getCurrentUserId());
             return Promise.resolve(probe)
@@ -93,26 +97,38 @@ localStorage.setItem('layout','mobile-legacy');
                 let url = '';
                 try { url = window.ApiClient.getItemDownloadUrl(item.Id); } catch (e) { url = ''; }
                 if (!/^http/.test(String(url))) {
-                    // Repli : reconstruction manuelle depuis l'adresse du serveur connecté.
                     try { const sa = window.ApiClient.serverAddress; const base = (typeof sa === 'function' ? sa.call(window.ApiClient) : sa) || ''; url = base + '/Items/' + item.Id + '/Download'; } catch (e) { url = ''; }
                 }
                 try { window.JellyHDownloads.start(item.Id, item.Name, url, window.ApiClient.accessToken()); } catch (e) { /* pont indisponible */ }
             }
         };
+        const makeHeader = (kicker, title) => {
+            const wrap = document.createElement('div');
+            const k = document.createElement('div'); k.className = 'jhtv-panel-kicker'; k.textContent = kicker;
+            const t = document.createElement('h2'); t.className = 'jhtv-panel-title'; t.textContent = title;
+            wrap.append(k, t);
+            return wrap;
+        };
         const renderDl = () => {
             if (!dlBridge() || !dlPanel) return;
             let list = [];
             try { list = JSON.parse(window.JellyHDownloads.list()); } catch (e) { return; }
-            dlPanel.replaceChildren();
+            dlPanel.replaceChildren(makeHeader('HORS LIGNE', 'Téléchargements'));
             const head = document.createElement('div'); head.className = 'jhtv-dl-head';
             const folder = document.createElement('span'); folder.textContent = 'Dossier : ' + window.JellyHDownloads.folder();
             const pick = document.createElement('button'); pick.type = 'button'; pick.textContent = 'Changer…';
             pick.onclick = () => window.JellyHDownloads.pickFolder();
             head.append(folder, pick);
             dlPanel.append(head);
-            if (!list.length) { dlPanel.append(document.createElement('div')).className = 'jhtv-dl-empty'; dlPanel.lastChild.textContent = 'Aucun téléchargement pour le moment.'; return; }
+            if (!list.length) {
+                const empty = document.createElement('div'); empty.className = 'jhtv-dl-empty';
+                empty.textContent = 'Aucun téléchargement pour le moment.';
+                dlPanel.append(empty);
+                return;
+            }
             for (const d of list) {
                 const row = document.createElement('div'); row.className = 'jhtv-dl-row';
+                row.setAttribute('data-state', d.state || 'error');
                 const info = document.createElement('div'); info.className = 'jhtv-dl-info';
                 const nm = document.createElement('div'); nm.className = 'jhtv-dl-name'; nm.textContent = d.name;
                 const st = document.createElement('div'); st.className = 'jhtv-dl-state';
@@ -124,8 +140,13 @@ localStorage.setItem('layout','mobile-legacy');
                     bar.append(fill); info.append(bar);
                 }
                 const acts = document.createElement('div'); acts.className = 'jhtv-dl-acts';
-                if (d.state === 'error') { const re = document.createElement('button'); re.type = 'button'; re.textContent = 'Reprendre'; re.onclick = () => window.JellyHDownloads.start(d.id, d.name, d.url || '', window.ApiClient.accessToken()); acts.append(re); }
-                const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Supprimer'; del.onclick = () => window.JellyHDownloads.remove(d.id);
+                if (d.state === 'error') {
+                    const re = document.createElement('button'); re.type = 'button'; re.textContent = 'Reprendre';
+                    re.onclick = () => window.JellyHDownloads.start(d.id, d.name, d.url || '', window.ApiClient.accessToken());
+                    acts.append(re);
+                }
+                const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Supprimer';
+                del.onclick = () => window.JellyHDownloads.remove(d.id);
                 acts.append(del);
                 row.append(info, acts);
                 dlPanel.append(row);
@@ -162,8 +183,7 @@ localStorage.setItem('layout','mobile-legacy');
             });
         };
         const sync = () => {
-            if (!document.body) return; // android.js tourne dans <head> : body peut être null au départ
-            // Le viewContainer conserve les vues passées : ne considérer que les menus réellement visibles.
+            if (!document.body) return;
             const visibleMenus = [...document.querySelectorAll('.jhtv-menu')].filter(m => m.getClientRects().length);
             const menu = visibleMenus[visibleMenus.length - 1] || null;
             if (!menu) { document.body.classList.remove('jellyh-tabs'); menuRef = null; return; }
@@ -175,15 +195,20 @@ localStorage.setItem('layout','mobile-legacy');
                 const named = n => buttons.find(b => b.textContent.trim() === n);
                 const homeBtn = named('Accueil'), favBtn = named('Favoris');
                 const views = buttons.filter(b => b !== homeBtn && b !== favBtn && !b.hasAttribute('aria-haspopup') && !['Rechercher', 'Options de l’accueil'].includes(b.textContent.trim()));
-                const mk = (label, fn) => {
+                const mk = (iconKey, label, fn) => {
                     const b = document.createElement('button');
-                    b.type = 'button'; b.textContent = label; b.onclick = fn;
+                    b.type = 'button';
+                    b.innerHTML = TAB_ICONS[iconKey];
+                    const txt = document.createElement('span');
+                    txt.textContent = label;
+                    b.append(txt);
+                    b.onclick = fn;
                     tabsBar.append(b);
                 };
                 tabsBar.replaceChildren();
-                mk('Accueil', () => { viewsPanel.hidden = true; if (dlPanel) dlPanel.hidden = true; homeBtn?.click(); markActive(); });
-                mk('Médiathèques', () => { viewsPanel.hidden = !viewsPanel.hidden; if (!viewsPanel.hidden && dlPanel) dlPanel.hidden = true; markActive(); });
-                if (dlOn()) mk('Téléchargements', () => { dlPanel.hidden = !dlPanel.hidden; if (!dlPanel.hidden) viewsPanel.hidden = true; if (!dlPanel.hidden) renderDl(); markActive(); });
+                mk('home', 'Accueil', () => { viewsPanel.hidden = true; if (dlPanel) dlPanel.hidden = true; homeBtn?.click(); markActive(); });
+                mk('views', 'Médiathèques', () => { viewsPanel.hidden = !viewsPanel.hidden; if (!viewsPanel.hidden && dlPanel) dlPanel.hidden = true; markActive(); });
+                if (dlOn()) mk('dl', 'Téléchargements', () => { dlPanel.hidden = !dlPanel.hidden; if (!dlPanel.hidden) viewsPanel.hidden = true; if (!dlPanel.hidden) renderDl(); markActive(); });
                 const grid = document.createElement('div');
                 grid.className = 'jhtv-views-grid';
                 const viewsData = window.JELLYH_VIEWS || [];
@@ -199,7 +224,6 @@ localStorage.setItem('layout','mobile-legacy');
                         } catch (e) { url = ''; }
                     }
                     if (url) {
-                        // L'image de bibliothèque porte déjà son titre : pas de nom par-dessus.
                         const img = document.createElement('img');
                         img.src = url; img.alt = label; img.loading = 'lazy'; img.className = 'jhtv-viewtile-img';
                         c.append(img);
@@ -218,7 +242,7 @@ localStorage.setItem('layout','mobile-legacy');
                     tile(name, () => { viewsPanel.hidden = true; b.click(); }, viewsData.find(v => v.Name === name));
                 }
                 if (favBtn) tile(favBtn.textContent.trim(), () => { viewsPanel.hidden = true; favBtn.click(); }, null);
-                viewsPanel.replaceChildren(grid);
+                viewsPanel.replaceChildren(makeHeader('VOTRE COLLECTION', 'Médiathèques'), grid);
             }
             document.body.classList.add('jellyh-tabs');
             markActive();
@@ -291,7 +315,7 @@ localStorage.setItem('layout','mobile-legacy');
                         await window.jellyhScopedRefresh();
                     }
                 } catch (e) { /* le scan est best-effort, la page se recharge quand même */ }
-                await new Promise(r => setTimeout(r, 1200)); // laisse le serveur indexer les petits écarts
+                await new Promise(r => setTimeout(r, 1200));
                 location.reload();
             })();
         };

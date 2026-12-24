@@ -1,81 +1,662 @@
-/* Touch layout for the packaged Android client, never injected server-side. */
-body .jhtv { height:100dvh; }
-body .jhtv .jhtv-link, body .jhtv .jhtv-btn,
-body .jhtv .jhtv-sortopt { min-height:44px; touch-action:manipulation; }
-body .jhtv .jhtv-home-options { width:min(37em,94vw); max-height:88dvh; padding:14px; }
-body .jhtv .jhtv-home-toggle { gap:8px; padding:8px; }
-body .jhtv .jhtv-home-options .jhtv-actions { flex-wrap:wrap; }
-.jhtv-ptr { position:fixed; z-index:15; top:58px; left:50%; transform:translate(-50%,-46px); background:#12232e; border:1px solid #567281; color:#d5e0e5; border-radius:1.2em; padding:6px 16px; font-size:12px; white-space:nowrap; pointer-events:none; opacity:0; transition:transform 120ms ease-out, opacity 120ms ease-out; }
-/* Onglets mobiles : barre basse Accueil / Médiathèques ; le menu du haut ne garde que logo et loupe. */
-.jhtv-tabs { position:fixed; z-index:14; left:0; right:0; bottom:0; display:none; background:#0d1a22; border-top:1px solid #ffffff24; padding-bottom:env(safe-area-inset-bottom); }
-body.jellyh-tabs .jhtv-tabs { display:flex; }
-.jhtv-tabs button { flex:1; min-height:54px; background:none; border:0; color:#93a9b4; font:600 13px/1.2 system-ui,sans-serif; letter-spacing:.02em; touch-action:manipulation; }
-.jhtv-tabs button[aria-current='page'] { color:#fff; box-shadow:inset 0 3px 0 #00a4dc; }
-.jhtv-views { position:fixed; z-index:13; inset:58px 0 calc(54px + env(safe-area-inset-bottom)); overflow:auto; background:#12232e; padding:16px; }
-.jhtv-views[hidden] { display:none; }
-.jhtv-views-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
-.jhtv-views-grid button { position:relative; overflow:hidden; min-height:96px; border-radius:12px; border:1px solid #ffffff2a; background:#1b303c; color:#e6eef2; font:600 1.05rem/1.2 system-ui,sans-serif; padding:10px; touch-action:manipulation; }
-.jhtv-viewtile-img { position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:cover; }
-.jhtv-viewtile-plain::after { content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(0deg,rgba(6,14,20,.88),rgba(6,14,20,.22) 60%,rgba(6,14,20,.35)); }
-.jhtv-viewtile-name { position:relative; z-index:2; text-shadow:0 2px 10px #000d; }
-.jhtv-dl { position:fixed; z-index:13; left:0; right:0; top:58px; bottom:calc(54px + env(safe-area-inset-bottom)); overflow:auto; background:#12232e; padding:14px; }
-.jhtv-dl[hidden] { display:none; }
-.jhtv-dl-head { display:flex; align-items:center; gap:10px; color:#c6d6de; font-size:.85rem; margin:0 0 12px; }
-.jhtv-dl-head span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.jhtv-dl-head button { flex:none; }
-.jhtv-dl-head button { min-height:40px; padding:6px 14px; border-radius:10px; border:1px solid #567281; background:#1b303c; color:#e6eef2; font:600 .85rem system-ui,sans-serif; }
-.jhtv-dl-empty { color:#93a9b4; padding:20px 4px; }
-.jhtv-dl-row { display:flex; align-items:center; gap:10px; border:1px solid #ffffff2a; border-radius:12px; background:#1b303c; padding:10px 12px; margin-bottom:10px; }
-.jhtv-dl-info { flex:1; min-width:0; }
-.jhtv-dl-name { color:#e6eef2; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.jhtv-dl-state { color:#9fb3bd; font-size:.78rem; margin-top:2px; }
-.jhtv-dl-bar { height:5px; border-radius:3px; background:#0d1a22; margin-top:6px; overflow:hidden; }
-.jhtv-dl-bar i { display:block; height:100%; background:#00a4dc; }
-.jhtv-dl-acts button { min-height:38px; padding:6px 10px; margin-left:6px; border-radius:9px; border:1px solid #567281; background:none; color:#cfe0e8; font:600 .8rem system-ui,sans-serif; }
-body.jellyh-tabs .jhtv-menu .jhtv-link:not([aria-haspopup]) { display:none; }
-body.jellyh-tabs .jhtv-menu .jhtv-link[aria-haspopup] { font-size:0; min-width:44px; text-align:center; }
-body.jellyh-tabs .jhtv-menu .jhtv-link[aria-haspopup]::after { content:'\2699'; font-size:22px; }
-body.jellyh-tabs .jhtv .jhtv-content { inset:58px 0 calc(54px + env(safe-area-inset-bottom)); }
-body .jhtv .jhtv-menu { touch-action:pan-y; overscroll-behavior:contain; }
+/* Obsidian Pulse — Modern touch layout for JellyH Android (aligned with JellyH Music). */
+:root {
+    --jh-obsidian: #070911;
+    --jh-surface: #101422;
+    --jh-raised: #171d31;
+    --jh-glass: rgba(16, 20, 34, 0.86);
+    --jh-border: rgba(255, 255, 255, 0.09);
+    --jh-border-strong: rgba(0, 216, 245, 0.42);
+    --jh-cyan: #00d8f5;
+    --jh-indigo: #5b7cfa;
+    --jh-violet: #8b5cf6;
+    --jh-gradient: linear-gradient(135deg, #00d8f5 0%, #5b7cfa 55%, #8b5cf6 100%);
+    --jh-text: #f6f7ff;
+    --jh-dim: #a6b0cc;
+    --jh-muted: #6b7594;
+    --jh-ink: #050b16;
+    --jh-success: #34d399;
+    --jh-danger: #f87171;
+}
+
+/* Base obsidian canvas (ne touche pas .jhtv-home-solid qui conserve son fond #242424) */
+html, body {
+    background-color: var(--jh-obsidian) !important;
+    color: var(--jh-text);
+    -webkit-tap-highlight-color: transparent;
+}
+body .jhtv:not(.jhtv-home-solid),
+body .jhtv-flat {
+    background: var(--jh-obsidian);
+    color: var(--jh-text);
+}
+body .jhtv {
+    height: 100dvh;
+}
+body .jhtv .jhtv-shade {
+    background:
+        linear-gradient(90deg, #070911 12%, rgba(7, 9, 17, 0.84) 34%, rgba(7, 9, 17, 0.14) 95%),
+        linear-gradient(0deg, #070911 8%, rgba(7, 9, 17, 0.90) 32%, rgba(7, 9, 17, 0.18) 88%);
+}
+body .jhtv-details .jhtv-shade {
+    background:
+        linear-gradient(0deg, #070911 10%, rgba(7, 9, 17, 0.82) 48%, rgba(7, 9, 17, 0.44) 100%);
+}
+
+/* Touch targets & smooth feel */
+body .jhtv .jhtv-link,
+body .jhtv .jhtv-btn,
+body .jhtv .jhtv-sortopt {
+    min-height: 44px;
+    touch-action: manipulation;
+}
+
+/* Typography & Cinema Hero */
+body .jhtv .jhtv-kicker {
+    color: var(--jh-cyan);
+    letter-spacing: .16em;
+    font-weight: 700;
+}
+body .jhtv .jhtv-title {
+    color: var(--jh-text);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, .55);
+}
+body .jhtv .jhtv-meta {
+    color: var(--jh-dim);
+    font-weight: 500;
+}
+body .jhtv .jhtv-synopsis {
+    color: rgba(246, 247, 255, .82);
+}
+body .jhtv .jhtv-row h2,
+body .jhtv .jhtv-gridlabel {
+    color: var(--jh-text);
+    font-weight: 700;
+    letter-spacing: -.015em;
+}
+
+/* Elevated Poster & Episode Cards */
+body .jhtv .jhtv-card {
+    border-radius: 14px;
+    background: var(--jh-surface);
+    border: 1px solid var(--jh-border);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .38);
+    transition: transform 140ms cubic-bezier(.2, .8, .2, 1), border-color 140ms ease;
+}
+body .jhtv .jhtv-card:active {
+    transform: scale(0.965);
+    border-color: var(--jh-border-strong);
+}
+body .jhtv .jhtv-card:focus {
+    outline: 2px solid var(--jh-cyan);
+    outline-offset: 2px;
+}
+body .jhtv .jhtv-thumb.jhtv-noart {
+    background: linear-gradient(145deg, #172742 0%, #221a42 100%);
+}
+body .jhtv .jhtv-card-initials {
+    color: rgba(0, 216, 245, .42);
+}
+body .jhtv .jhtv-card-name {
+    padding: 1.4em .65em .5em;
+    background: linear-gradient(0deg, rgba(7, 9, 17, .94) 0%, rgba(7, 9, 17, .55) 58%, transparent 100%);
+    color: var(--jh-text);
+    font-weight: 600;
+}
+body .jhtv .jhtv-progress {
+    height: 3.5px;
+    background: rgba(255, 255, 255, .14);
+}
+body .jhtv .jhtv-progress span {
+    background: var(--jh-gradient);
+}
+body .jhtv .jhtv-check {
+    top: 6px;
+    right: 6px;
+    background: rgba(7, 9, 17, .76);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(52, 211, 153, .5);
+    color: var(--jh-success);
+    font-weight: 700;
+}
+
+/* Action Buttons & Cinema Play Pill */
+body .jhtv .jhtv-btn {
+    border-radius: 999px;
+    background: rgba(23, 29, 49, .82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, .14);
+    color: var(--jh-text);
+    font-weight: 600;
+    transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+body .jhtv .jhtv-btn:active {
+    transform: scale(0.97);
+}
+body .jhtv .jhtv-btn:focus {
+    outline: 2px solid var(--jh-cyan);
+    outline-offset: 2px;
+}
+body .jhtv .jhtv-btn-play {
+    background: var(--jh-gradient);
+    border: 0;
+    color: var(--jh-ink);
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0, 216, 245, .28);
+}
+body .jhtv .jhtv-btn-del {
+    background: rgba(59, 19, 27, .85) !important;
+    border-color: rgba(248, 113, 113, .45) !important;
+    color: #fecaca !important;
+}
+body .jhtv .jhtv-playstate {
+    border-radius: 999px;
+    padding: .35em 1em;
+    background: rgba(23, 29, 49, .78);
+    border: 1px solid rgba(255, 255, 255, .16);
+    color: var(--jh-dim);
+    font-weight: 600;
+}
+body .jhtv .jhtv-playstate.is-played {
+    background: rgba(16, 185, 129, .16);
+    border-color: rgba(52, 211, 153, .45);
+    color: var(--jh-success);
+}
+
+/* Circular Glass Back & Search Loupe */
+body .jhtv .jhtv-back,
+body .jhtv .jhtv-loupe {
+    background: rgba(23, 29, 49, .84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, .14);
+    color: var(--jh-text);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+    opacity: 1;
+}
+body .jhtv .jhtv-back:active,
+body .jhtv .jhtv-loupe:active {
+    transform: scale(0.94);
+    border-color: var(--jh-cyan);
+}
+
+/* Cast Carousel */
+body .jhtv .jhtv-face {
+    background: linear-gradient(145deg, #172742, #221a42);
+    border: 1.5px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .32);
+}
+body .jhtv .jhtv-face-initials {
+    color: var(--jh-cyan);
+}
+body .jhtv .jhtv-actor-name {
+    color: var(--jh-text);
+    font-weight: 600;
+}
+body .jhtv .jhtv-actor-role {
+    color: var(--jh-muted);
+}
+
+/* Frosted Modals, Options, Sort Panel & Media Info */
+body .jhtv .jhtv-home-options-overlay,
+body .jhtv .jhtv-confirm {
+    background: rgba(3, 5, 12, .78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+body .jhtv .jhtv-home-options,
+body .jhtv .jhtv-sortpanel,
+body .jhtv .jhtv-info {
+    background: rgba(16, 20, 34, .95);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(0, 216, 245, .32);
+    border-radius: 22px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, .65);
+}
+body .jhtv .jhtv-home-options {
+    width: min(37em, 94vw);
+    max-height: 88dvh;
+    padding: 18px;
+}
+body .jhtv .jhtv-home-options p {
+    color: var(--jh-dim);
+}
+body .jhtv .jhtv-home-toggle {
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(23, 29, 49, .65);
+    border: 1px solid var(--jh-border);
+}
+body .jhtv .jhtv-home-option-status {
+    color: var(--jh-cyan);
+}
+body .jhtv .jhtv-home-options .jhtv-actions {
+    flex-wrap: wrap;
+}
+body .jhtv .jhtv-sortopt {
+    border-radius: 12px;
+    color: var(--jh-text);
+    padding: .55em .9em;
+}
+body .jhtv .jhtv-sortopt:focus,
+body .jhtv .jhtv-sortopt:active {
+    background: rgba(0, 216, 245, .14);
+    color: var(--jh-cyan);
+    outline: 1.5px solid var(--jh-cyan);
+}
+body .jhtv .jhtv-info-k {
+    color: var(--jh-cyan);
+    font-weight: 600;
+}
+body .jhtv .jhtv-info-v {
+    color: var(--jh-text);
+}
+
+/* Modern Search Keyboard & Query */
+body .jhtv .jhtv-query {
+    color: var(--jh-cyan);
+    border-bottom: 2px solid rgba(0, 216, 245, .45);
+}
+body .jhtv .jhtv-key {
+    background: var(--jh-raised);
+    border: 1px solid var(--jh-border);
+    border-radius: 10px;
+    color: var(--jh-text);
+    font-weight: 600;
+}
+body .jhtv .jhtv-key:active,
+body .jhtv .jhtv-key:focus {
+    background: rgba(0, 216, 245, .18);
+    border-color: var(--jh-cyan);
+    outline: none;
+}
+
+/* Pull-to-Refresh Pill */
+.jhtv-ptr {
+    position: fixed;
+    z-index: 15;
+    top: 64px;
+    left: 50%;
+    transform: translate(-50%, -46px);
+    background: rgba(16, 20, 34, .94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 216, 245, .45);
+    color: var(--jh-cyan);
+    border-radius: 999px;
+    padding: 7px 18px;
+    font: 600 12.5px/1.2 system-ui, -apple-system, sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+/* Modern Bottom Navigation Bar (identique à la famille JellyH Music) */
+.jhtv-tabs {
+    position: fixed;
+    z-index: 14;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    gap: 6px;
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(11, 15, 26, .94);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-top: 1px solid var(--jh-border);
+}
+body.jellyh-tabs .jhtv-tabs {
+    display: flex;
+}
+.jhtv-tabs button {
+    flex: 1;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: transparent;
+    border: 0;
+    border-radius: 16px;
+    color: var(--jh-muted);
+    font: 600 11.5px/1.15 system-ui, -apple-system, sans-serif;
+    letter-spacing: .01em;
+    padding: 6px 4px;
+    touch-action: manipulation;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+.jhtv-tabs button svg {
+    width: 21px;
+    height: 21px;
+    flex: none;
+}
+.jhtv-tabs button[aria-current='page'] {
+    color: var(--jh-cyan);
+    background: rgba(0, 216, 245, .13);
+    box-shadow: inset 0 0 0 1px rgba(0, 216, 245, .24);
+}
+
+/* Panneau Médiathèques */
+.jhtv-views {
+    position: fixed;
+    z-index: 13;
+    inset: 60px 0 calc(64px + env(safe-area-inset-bottom));
+    overflow: auto;
+    background: var(--jh-obsidian);
+    padding: 16px;
+}
+.jhtv-views[hidden] {
+    display: none;
+}
+.jhtv-panel-kicker {
+    font: 700 10.5px/1.2 system-ui, -apple-system, sans-serif;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--jh-cyan);
+    margin: 0 0 4px;
+}
+.jhtv-panel-title {
+    font: 800 24px/1.2 system-ui, -apple-system, sans-serif;
+    letter-spacing: -.03em;
+    color: var(--jh-text);
+    margin: 0 0 14px;
+}
+.jhtv-views-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+.jhtv-views-grid button {
+    position: relative;
+    overflow: hidden;
+    min-height: 104px;
+    border-radius: 18px;
+    border: 1px solid var(--jh-border);
+    background: linear-gradient(145deg, #141c31 0%, #1d1738 100%);
+    color: var(--jh-text);
+    font: 700 1rem/1.2 system-ui, -apple-system, sans-serif;
+    padding: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .34);
+    touch-action: manipulation;
+    transition: transform 130ms ease, border-color 130ms ease;
+}
+.jhtv-views-grid button:active {
+    transform: scale(0.97);
+    border-color: var(--jh-cyan);
+}
+.jhtv-viewtile-img {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.jhtv-viewtile-plain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(155deg, rgba(0, 216, 245, .14), rgba(139, 92, 246, .22) 60%, rgba(7, 9, 17, .65));
+}
+.jhtv-viewtile-name {
+    position: relative;
+    z-index: 2;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .75);
+}
+
+/* Panneau Téléchargements */
+.jhtv-dl {
+    position: fixed;
+    z-index: 13;
+    left: 0;
+    right: 0;
+    top: 60px;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    overflow: auto;
+    background: var(--jh-obsidian);
+    padding: 16px;
+}
+.jhtv-dl[hidden] {
+    display: none;
+}
+.jhtv-dl-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--jh-surface);
+    border: 1px solid var(--jh-border);
+    border-radius: 16px;
+    padding: 10px 12px;
+    color: var(--jh-dim);
+    font-size: .84rem;
+    margin: 0 0 14px;
+}
+.jhtv-dl-head span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.jhtv-dl-head button {
+    flex: none;
+    min-height: 38px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 216, 245, .42);
+    background: rgba(0, 216, 245, .12);
+    color: var(--jh-cyan);
+    font: 600 .82rem system-ui, -apple-system, sans-serif;
+}
+.jhtv-dl-empty {
+    background: var(--jh-surface);
+    border: 1px solid var(--jh-border);
+    border-radius: 16px;
+    color: var(--jh-dim);
+    padding: 18px 16px;
+    font-size: .9rem;
+}
+.jhtv-dl-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--jh-border);
+    border-radius: 18px;
+    background: var(--jh-surface);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+}
+.jhtv-dl-info {
+    flex: 1;
+    min-width: 0;
+}
+.jhtv-dl-name {
+    color: var(--jh-text);
+    font-weight: 600;
+    font-size: .95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.jhtv-dl-state {
+    color: var(--jh-dim);
+    font-size: .78rem;
+    margin-top: 3px;
+    font-weight: 500;
+}
+.jhtv-dl-row[data-state='done'] .jhtv-dl-state {
+    color: var(--jh-success);
+}
+.jhtv-dl-row[data-state='downloading'] .jhtv-dl-state {
+    color: var(--jh-cyan);
+}
+.jhtv-dl-row[data-state='error'] .jhtv-dl-state {
+    color: var(--jh-danger);
+}
+.jhtv-dl-bar {
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .10);
+    margin-top: 8px;
+    overflow: hidden;
+}
+.jhtv-dl-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--jh-gradient);
+}
+.jhtv-dl-acts {
+    display: flex;
+    gap: 6px;
+    flex: none;
+}
+.jhtv-dl-acts button {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--jh-border);
+    background: var(--jh-raised);
+    color: var(--jh-text);
+    font: 600 .78rem system-ui, -apple-system, sans-serif;
+}
+
+/* Barre haute avec onglets mobiles */
+body.jellyh-tabs .jhtv-menu .jhtv-link:not([aria-haspopup]) {
+    display: none;
+}
+body.jellyh-tabs .jhtv-menu .jhtv-link[aria-haspopup] {
+    margin-left: auto;
+    font-size: 0;
+    min-width: 42px;
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    border-radius: 50%;
+    background: rgba(23, 29, 49, .86);
+    border: 1px solid var(--jh-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+body.jellyh-tabs .jhtv-menu .jhtv-link[aria-haspopup]::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    background-color: var(--jh-dim);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body.jellyh-tabs .jhtv .jhtv-content {
+    inset: 60px 0 calc(64px + env(safe-area-inset-bottom));
+}
+body .jhtv .jhtv-menu {
+    background: rgba(7, 9, 17, .88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-color: var(--jh-border);
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+}
+body .jhtv .jhtv-brand {
+    border-radius: 10px;
+    border: 1px solid rgba(0, 216, 245, .28);
+}
+body .jhtv .jhtv-version {
+    color: var(--jh-muted);
+    opacity: 1;
+    font-weight: 600;
+}
+
+/* Harmonisation Obsidian des écrans Jellyfin de connexion / sélection de serveur */
+.backgroundContainer:not(.withBackdrop),
+.skinBody {
+    background-color: var(--jh-obsidian) !important;
+}
+.emby-input,
+.emby-select-withcolor {
+    background: var(--jh-surface) !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    border-radius: 14px !important;
+    padding: .75em .95em !important;
+    color: var(--jh-text) !important;
+}
+.emby-input:focus,
+.emby-select-withcolor:focus {
+    border-color: var(--jh-cyan) !important;
+}
+.raised.button-submit {
+    background: var(--jh-gradient) !important;
+    color: var(--jh-ink) !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 8px 24px rgba(0, 216, 245, .24) !important;
+}
+
 @media (max-width: 700px), (max-height: 480px) {
     body .jhtv .jhtv-menu {
-        z-index:2; inset:0 0 auto; width:100%; height:58px;
-        flex-direction:row; align-items:center; gap:4px; padding:5px 8px;
-        touch-action:pan-x; overflow-x:auto; overflow-y:hidden;
-        border:0; border-bottom:1px solid #ffffff24; scrollbar-width:none;
+        z-index: 2;
+        inset: 0 0 auto;
+        width: 100%;
+        height: 60px;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        touch-action: pan-x;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border: 0;
+        border-bottom: 1px solid var(--jh-border);
+        scrollbar-width: none;
     }
-    body .jhtv .jhtv-menu::-webkit-scrollbar { display:none; }
-    body .jhtv .jhtv-brand { width:32px; height:32px; margin:0 4px 0 0; }
-    body .jhtv .jhtv-menu-label { display:none; }
-    body .jhtv .jhtv-link { padding:8px; }
-    body .jhtv .jhtv-content { inset:58px 0 0; }
-    body .jhtv .jhtv-backdrop { width:100%; height:56%; }
+    body .jhtv .jhtv-menu::-webkit-scrollbar { display: none; }
+    body .jhtv .jhtv-brand { width: 36px; height: 36px; margin: 0; }
+    body .jhtv .jhtv-version { margin: 0 0 0 2px; font-size: 11px; }
+    body .jhtv .jhtv-menu-label { display: none; }
+    body .jhtv .jhtv-link { padding: 8px; }
+    body .jhtv .jhtv-content { inset: 60px 0 0; }
+    body .jhtv .jhtv-backdrop { width: 100%; height: 56%; }
     /* Bandeau de résumé réduit au minimum : le contenu (rangées, épisodes) doit rester visible. */
-    body .jhtv .jhtv-hero { padding:6px 12px 0; }
-    body .jhtv-home .jhtv-hero { flex-basis:clamp(78px,16dvh,128px); }
-    body .jhtv-library .jhtv-hero, body .jhtv-details .jhtv-hero { min-height:0; padding:8px 12px 2px; }
-    body .jhtv .jhtv-title, body .jhtv .jhtv-meta, body .jhtv .jhtv-synopsis { max-width:100%; }
-    body .jhtv .jhtv-kicker { font-size:.6em; }
-    body .jhtv .jhtv-title { font-size:clamp(1rem,4.4vw,1.35rem); margin:.06em 0; -webkit-line-clamp:1; }
-    body .jhtv .jhtv-meta { font-size:.78rem; margin:.12em 0; }
-    body .jhtv .jhtv-synopsis { font-size:.8rem; line-height:1.25; margin:.18em 0; -webkit-line-clamp:2; }
-    body .jhtv-details .jhtv-actions { margin-top:2px; }
-    body .jhtv .jhtv-btn { min-height:40px; padding:.4em 1em; }
-    body .jhtv .jhtv-shelf { padding:0 0 10px 12px; }
-    body .jhtv .jhtv-track .jhtv-poster { flex-basis:clamp(86px,26vw,148px); }
-    body .jhtv .jhtv-track .jhtv-card:not(.jhtv-poster) { flex-basis:clamp(118px,37vw,200px); }
-    body .jhtv .jhtv-card { margin-right:8px; }
-    body .jhtv .jhtv-card:not(.jhtv-poster) .jhtv-thumb { height:clamp(70px,23vw,128px); }
-    body .jhtv .jhtv-grid { grid-template-columns:repeat(auto-fill,minmax(94px,1fr)); gap:8px; }
-    body .jhtv .jhtv-actor { width:86px; }
-    body .jhtv .jhtv-face { width:74px; height:74px; }
-    body .jhtv .jhtv-actor-name { font-size:12px; }
-    body .jhtv .jhtv-actor-role { font-size:11px; }
-    body .jhtv .jhtv-grid-episodes { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
-    body .jhtv .jhtv-kbrow { gap:3px; }
-    body .jhtv .jhtv-key { min-width:0; flex:1 1 0; min-height:36px; padding:2px; }
-    body .jhtv .jhtv-sortpanel { top:64px; z-index:21; }
-    /* La rangée de menu occupe tout le haut de l'écran : la loupe descend sous le menu, sinon elle
-       avale les gestes horizontaux qui démarrent près du bord droit de la rangée. */
-    body .jhtv .jhtv-loupe { top:calc(58px + 1.2vh); }
+    body .jhtv .jhtv-hero { padding: 8px 14px 0; }
+    body .jhtv-home .jhtv-hero { flex-basis: clamp(78px, 16dvh, 128px); }
+    body .jhtv-library .jhtv-hero,
+    body .jhtv-details .jhtv-hero { min-height: 0; padding: 8px 14px 4px; }
+    body .jhtv .jhtv-title,
+    body .jhtv .jhtv-meta,
+    body .jhtv .jhtv-synopsis { max-width: 100%; }
+    body .jhtv .jhtv-kicker { font-size: .62em; }
+    body .jhtv .jhtv-title { font-size: clamp(1.05rem, 4.5vw, 1.4rem); margin: .08em 0; -webkit-line-clamp: 1; }
+    body .jhtv .jhtv-meta { font-size: .78rem; margin: .14em 0; }
+    body .jhtv .jhtv-synopsis { font-size: .82rem; line-height: 1.3; margin: .18em 0; -webkit-line-clamp: 2; }
+    body .jhtv-details .jhtv-actions { margin-top: 6px; gap: .55em; }
+    body .jhtv .jhtv-btn { min-height: 40px; padding: .45em 1.15em; }
+    body .jhtv .jhtv-shelf { padding: 4px 0 14px 14px; }
+    body .jhtv .jhtv-track .jhtv-poster { flex-basis: clamp(92px, 27vw, 148px); }
+    body .jhtv .jhtv-track .jhtv-card:not(.jhtv-poster) { flex-basis: clamp(124px, 38vw, 200px); }
+    body .jhtv .jhtv-card { margin-right: 10px; }
+    body .jhtv .jhtv-card:not(.jhtv-poster) .jhtv-thumb { height: clamp(72px, 23vw, 128px); }
+    body .jhtv .jhtv-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+    body .jhtv .jhtv-actor { width: 86px; }
+    body .jhtv .jhtv-face { width: 74px; height: 74px; }
+    body .jhtv .jhtv-actor-name { font-size: 12px; }
+    body .jhtv .jhtv-actor-role { font-size: 11px; }
+    body .jhtv .jhtv-grid-episodes { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); }
+    body .jhtv .jhtv-kbrow { gap: 4px; }
+    body .jhtv .jhtv-key { min-width: 0; flex: 1 1 0; min-height: 38px; padding: 2px; }
+    body .jhtv .jhtv-sortpanel { top: 66px; z-index: 21; }
+    /* La rangée de menu occupe tout le haut de l'écran : la loupe descend sous le menu. */
+    body .jhtv .jhtv-loupe { top: calc(62px + 1.2vh); }
 }

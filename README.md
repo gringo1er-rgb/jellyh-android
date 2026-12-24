@@ -1,3 +1,12 @@
+![JellyH Android v0.2.0 — Obsidian Pulse](docs/banner-v0.2.0.png)
+
+## Nouveauté 0.2.0 — Refonte visuelle Obsidian Pulse
+
+- **Interface modernisée et harmonisée avec JellyH Music** : palette noire obsidienne (`#070911`), surfaces vitrées translucides (*glassmorphism*), dégradé signature cyan → indigo → violet (`#00D8F5` → `#5B7CFA` → `#8B5CF6`) sur le bouton **Lire**, les barres de progression et les accents actifs.
+- **Barre de navigation basse repensée** : onglets **Accueil**, **Médiathèques** et **Téléchargements** avec icônes vectorielles SVG et pastille active lumineuse, barre haute vitrée et icône réglages vectorielle.
+- **Cartes et fiches cinéma** : affiches arrondies avec relief et retour tactile au toucher, badges *Vu* / *Non vu* revisités, panneaux **Médiathèques**, **Téléchargements** (états colorés + barre de progression dégradée), **Tri**, **Options** et **Infos média** modernisés, ainsi que les écrans de connexion/sélection de serveur.
+- **Écran de démarrage & plein écran vidéo** : démarrage sur fond obsidienne à halo cyan-violet (sans flash) et gestion moderne des barres système Android (`WindowInsetsController`).
+
 ## Icône adaptative Android — 0.1.35
 
 L’icône du lanceur utilise un fond bleu nuit uni et le monogramme JellyH sans texte, centré pour rester entier sous les masques Android. Cette réédition ne change ni la version ni les données de l’application.

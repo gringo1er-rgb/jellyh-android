@@ -14,6 +14,8 @@ if assets.exists():
 shutil.copytree(source / 'www', www)
 for name in ('branding.css', 'icon.png', 'LICENSE'):
     shutil.copyfile(source / name, assets / name)
+if (root / 'branding.css').exists():
+    shutil.copyfile(root / 'branding.css', assets / 'branding.css')
 shutil.copyfile(source / 'web-source/LICENSE', assets / 'LICENSE-jellyfin-web')
 shutil.copyfile(root/'mobile.css', assets/'mobile.css')
 p = www/'index.html'
