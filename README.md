@@ -1,5 +1,10 @@
 ![JellyH Android v0.2.0 — Obsidian Pulse](docs/banner-v0.2.0.png)
 
+## Nouveauté 0.2.3 — Correction des tuiles séries en doublon
+
+- **Plus de tuiles série en double ni de blocage de navigation** dans « Ajouts récents » et les médiathèques (dédoublonnage par `item.Id` et correction de `/Items/Latest`, bundle TV **0.5.2**).
+- Même signature que les versions précédentes : mise à jour directe sans désinstallation.
+
 ## Nouveauté 0.2.2 — Résumé complet sur les fiches film et épisode
 
 - **Voir tout le résumé sur les fiches Film et Épisode** : aperçu étendu jusqu’à 4 lignes sur mobile et, dès qu’un résumé est tronqué, bouton **« Résumé complet »** (ou appui direct sur le texte du résumé) ouvrant une fenêtre vitrée Obsidian Pulse défilable au doigt, fermée via le bouton Retour Android ou « Fermer ».
