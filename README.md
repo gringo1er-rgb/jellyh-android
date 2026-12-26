@@ -1,5 +1,10 @@
 ![JellyH Android v0.2.0 — Obsidian Pulse](docs/banner-v0.2.0.png)
 
+## Nouveauté 0.2.4 — Correction effective des tuiles séries en doublon
+
+- Intègre le bundle web régénéré (**0.5.3**) corrigeant définitivement les tuiles séries en doublon et la navigation sur l’accueil.
+- Même signature que les versions précédentes : mise à jour directe sans désinstallation.
+
 ## Nouveauté 0.2.3 — Correction des tuiles séries en doublon
 
 - **Plus de tuiles série en double ni de blocage de navigation** dans « Ajouts récents » et les médiathèques (dédoublonnage par `item.Id` et correction de `/Items/Latest`, bundle TV **0.5.2**).
