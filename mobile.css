@@ -200,22 +200,36 @@ body .jhtv .jhtv-actor-role {
     color: var(--jh-muted);
 }
 
-/* Frosted Modals, Options, Sort Panel & Media Info */
+/* Frosted Modals, Options, Sort Panel, Media Info & Full Synopsis */
 body .jhtv .jhtv-home-options-overlay,
-body .jhtv .jhtv-confirm {
-    background: rgba(3, 5, 12, .78);
+body .jhtv .jhtv-confirm,
+body .jhtv .jhtv-synopsis-overlay {
+    background: rgba(3, 5, 12, .80);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
 body .jhtv .jhtv-home-options,
 body .jhtv .jhtv-sortpanel,
-body .jhtv .jhtv-info {
-    background: rgba(16, 20, 34, .95);
+body .jhtv .jhtv-info,
+body .jhtv .jhtv-synopsis-modal {
+    background: rgba(16, 20, 34, .96);
     backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
-    border: 1px solid rgba(0, 216, 245, .32);
+    border: 1px solid rgba(0, 216, 245, .36);
     border-radius: 22px;
     box-shadow: 0 22px 54px rgba(0, 0, 0, .65);
+}
+body .jhtv .jhtv-synopsis-modal {
+    width: min(32rem, 92vw);
+    max-height: 82dvh;
+    padding: 18px 20px;
+}
+body .jhtv .jhtv-synopsis-body {
+    color: rgba(246, 247, 255, .90);
+    font-size: .96rem;
+    line-height: 1.56;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 body .jhtv .jhtv-home-options {
     width: min(37em, 94vw);
@@ -861,6 +875,8 @@ body .jhtv .jhtv-version {
     body .jhtv .jhtv-title { font-size: clamp(1.05rem, 4.5vw, 1.4rem); margin: .08em 0; -webkit-line-clamp: 1; }
     body .jhtv .jhtv-meta { font-size: .78rem; margin: .14em 0; }
     body .jhtv .jhtv-synopsis { font-size: .82rem; line-height: 1.3; margin: .18em 0; -webkit-line-clamp: 2; }
+    body .jhtv-details-story .jhtv-synopsis { -webkit-line-clamp: 4; line-height: 1.38; }
+    body .jhtv .jhtv-version { background: rgba(0, 216, 245, .10); border-color: rgba(0, 216, 245, .28); color: var(--jh-dim); padding: 2px 7px; border-radius: 999px; }
     body .jhtv-details .jhtv-actions { margin-top: 6px; gap: .55em; }
     body .jhtv .jhtv-btn { min-height: 40px; padding: .45em 1.15em; }
     body .jhtv .jhtv-shelf { padding: 4px 0 14px 14px; }

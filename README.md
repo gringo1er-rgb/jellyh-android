@@ -1,5 +1,11 @@
 ![JellyH Android v0.2.0 — Obsidian Pulse](docs/banner-v0.2.0.png)
 
+## Nouveauté 0.2.2 — Résumé complet sur les fiches film et épisode
+
+- **Voir tout le résumé sur les fiches Film et Épisode** : aperçu étendu jusqu’à 4 lignes sur mobile et, dès qu’un résumé est tronqué, bouton **« Résumé complet »** (ou appui direct sur le texte du résumé) ouvrant une fenêtre vitrée Obsidian Pulse défilable au doigt, fermée via le bouton Retour Android ou « Fermer ».
+- **Accueil et médiathèques inchangés** : le résumé compact reste identique sur l’accueil, les médiathèques et les fiches série/saison.
+- Basée sur la **v0.2.1** (même signature : mise à jour directe sans désinstallation) avec bundle TV **0.5.1**.
+
 ## Nouveauté 0.2.1 — Autorisation Connexion rapide (Quick Connect)
 
 - **Autoriser un client par Connexion rapide** : bouton « **Connexion rapide** » directement dans la barre supérieure vitrée pour saisir le code à 6 chiffres affiché sur un autre appareil (TV Samsung, navigateur, PC…) et l’autoriser en un clic (`POST /QuickConnect/Authorize`).

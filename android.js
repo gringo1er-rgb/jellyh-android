@@ -54,7 +54,7 @@ localStorage.setItem('layout','mobile-legacy');
             visible('.tmla-mask')?.click();
             return 'handled';
         }
-        const dialog = visible('.jhtv-home-options, .jhtv-sortpanel, .jhtv-info, .jhtv-confirm');
+        const dialog = visible('.jhtv-home-options, .jhtv-sortpanel, .jhtv-info, .jhtv-confirm, .jhtv-synopsis-overlay');
         if (dialog) {
             (dialog.querySelector(':focus') || dialog).dispatchEvent(new KeyboardEvent('keydown',{
                 key:'Escape',bubbles:true,cancelable:true
@@ -506,7 +506,7 @@ localStorage.setItem('layout','mobile-legacy');
         };
         document.addEventListener('touchstart', event => {
             if (ptr.busy || event.touches.length !== 1) return;
-            if (event.target instanceof Element && event.target.closest('.jhtv-home-options, .jhtv-sortpanel, .jhtv-menu, .jhtv-views, .jhtv-tabs')) return;
+            if (event.target instanceof Element && event.target.closest('.jhtv-home-options, .jhtv-sortpanel, .jhtv-synopsis-overlay, .jhtv-qc-overlay, .jhtv-menu, .jhtv-views, .jhtv-tabs')) return;
             const scroller = scrollerFor(event.target);
             if (scroller.scrollTop > 0) return;
             ptr.scroller = scroller; ptr.startY = event.touches[0].clientY; ptr.startX = event.touches[0].clientX; ptr.pull = 0;
