@@ -1,5 +1,10 @@
 ![JellyH Android v0.2.0 — Obsidian Pulse](docs/banner-v0.2.0.png)
 
+## Nouveauté 0.2.5 — Correction des épisodes orphelins (ex. dossier Temp)
+
+- Plus d’épisodes de séries aléatoires ni de file de lecture polluée pour les fichiers vidéo isolés dans un dossier temporaire (bundle TV **0.5.4**).
+- Même signature que les versions précédentes : mise à jour directe sans désinstallation.
+
 ## Nouveauté 0.2.4 — Correction effective des tuiles séries en doublon
 
 - Intègre le bundle web régénéré (**0.5.3**) corrigeant définitivement les tuiles séries en doublon et la navigation sur l’accueil.
