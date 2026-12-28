@@ -1,5 +1,10 @@
 ![JellyH Android v0.2.0 — Obsidian Pulse](docs/banner-v0.2.0.png)
 
+## Nouveauté 0.2.6 — Fiches acteurs cliquables avec filmographie
+
+- Appuyer sur une vignette d’acteur dans la « Distribution » d’un film ou d’un épisode ouvre sa fiche dédiée (portrait, dates/lieu de naissance, biographie extensible et grilles **Films** / **Séries**, y compris apparitions en invité, bundle TV **0.5.6**).
+- Même signature que les versions précédentes : mise à jour directe sans désinstallation.
+
 ## Nouveauté 0.2.5 — Correction des épisodes orphelins (ex. dossier Temp)
 
 - Plus d’épisodes de séries aléatoires ni de file de lecture polluée pour les fichiers vidéo isolés dans un dossier temporaire (bundle TV **0.5.4**).

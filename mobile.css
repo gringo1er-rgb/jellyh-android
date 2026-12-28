@@ -199,6 +199,25 @@ body .jhtv .jhtv-actor-name {
 body .jhtv .jhtv-actor-role {
     color: var(--jh-muted);
 }
+body .jhtv .jhtv-actor:active {
+    transform: scale(0.96);
+    background: rgba(0, 216, 245, .10);
+}
+body .jhtv.jhtv-details-person .jhtv-person-head {
+    gap: 14px;
+    max-width: 100%;
+}
+body .jhtv.jhtv-details-person .jhtv-person-portrait {
+    width: 88px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(0, 216, 245, .32);
+    background: linear-gradient(145deg, #172742, #221a42);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .42);
+}
+body .jhtv.jhtv-details-person .jhtv-synopsis {
+    max-width: 100%;
+    -webkit-line-clamp: 4;
+}
 
 /* Frosted Modals, Options, Sort Panel, Media Info & Full Synopsis */
 body .jhtv .jhtv-home-options-overlay,
