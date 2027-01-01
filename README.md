@@ -1,5 +1,15 @@
 ![JellyH Android v0.2.0 — Obsidian Pulse](docs/banner-v0.2.0.png)
 
+## Aperçu de l’interface (Obsidian Pulse)
+
+| Accueil | Fiche film & distribution | Fiche acteur & filmographie |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/accueil.jpg" alt="Accueil JellyH Android" width="240"> | <img src="docs/screenshots/fiche-film.jpg" alt="Fiche film JellyH Android" width="240"> | <img src="docs/screenshots/fiche-acteur.jpg" alt="Fiche acteur JellyH Android" width="240"> |
+
+| Téléchargements hors ligne | Connexion rapide (Quick Connect) |
+| :---: | :---: |
+| <img src="docs/screenshots/telechargements.jpg" alt="Téléchargements JellyH Android" width="240"> | <img src="docs/screenshots/connexion-rapide.jpg" alt="Connexion rapide JellyH Android" width="240"> |
+
 ## Nouveauté 0.2.6 — Fiches acteurs cliquables avec filmographie
 
 - Appuyer sur une vignette d’acteur dans la « Distribution » d’un film ou d’un épisode ouvre sa fiche dédiée (portrait, dates/lieu de naissance, biographie extensible et grilles **Films** / **Séries**, y compris apparitions en invité, bundle TV **0.5.6**).
